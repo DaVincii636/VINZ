@@ -7,7 +7,7 @@ import MobileNav from './components/mobile/MobileNav.jsx';
 import EditBar from './components/edit/EditBar.jsx';
 import { EditContext } from './components/edit/EditContext.jsx';
 import { ToastProvider, useToast } from './components/toast/Toast.jsx';
-import { loadSaved, saveContent, setIn, downloadContentFile } from './lib/content.js';
+import { loadSaved, saveContent, setIn, exportSiteUpdate } from './lib/content.js';
 import { fontStack, DEFAULT_FONT } from './lib/fonts.js';
 
 const THEME_KEY = 'vincent-portfolio-theme';
@@ -108,8 +108,8 @@ function Portfolio() {
   };
 
   const exportFile = () => {
-    downloadContentFile(content);
-    toast.info('portfolio.js downloaded. Replace src/data/portfolio.js with it to keep these changes in the code.');
+    exportSiteUpdate(content);
+    toast.info('Update downloaded. Extract site-update.zip over the project folder, then push to GitHub.');
   };
 
   const contextValue = useMemo(() => ({ editing, updateField }), [editing, updateField]);

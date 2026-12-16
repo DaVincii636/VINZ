@@ -1,4 +1,5 @@
 import { defaultContent } from '../data/portfolio.js';
+import { createZip } from './zip.js';
 
 export const STORAGE_KEY = 'vincent-portfolio-content';
 
@@ -35,14 +36,42 @@ export function saveContent(content) {
   }
 }
 
-// Downloads the full content as portfolio.js, to replace src/data/portfolio.js
-export function downloadContentFile(content) {
-  const text = `export const defaultContent = ${JSON.stringify(content, null, 2)};\n`;
-  const blob = new Blob([text], { type: 'text/javascript' });
+function base64ToBytes(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+// Downloads one zip with everything that changed:
+//   src/data/portfolio.js        the content (text, colors, links, projects)
+//   public/projects/*.jpg        every picture, as a file
+// Extract it over the project folder, then push to GitHub. Vercel publishes it.
+export function exportSiteUpdate(content) {
+  const files = [];
+  const copy = JSON.parse(JSON.stringify(content));
+
+  copy.projects = copy.projects.map((project, i) => {
+    if (!project.images || project.images.length === 0) return project;
+    const images = project.images.map((img, j) => {
+      const match = img.src && /^data:(image\/[a-z+]+);base64,(.*)$/i.exec(img.src);
+      if (!match) return img;
+      const ext = match[1].includes('png') ? 'png' : 'jpg';
+      const relative = `projects/project-${i + 1}-${j + 1}.${ext}`;
+      files.push({ path: `public/${relative}`, bytes: base64ToBytes(match[2]) });
+      return { ...img, src: `/${relative}` };
+    });
+    return { ...project, images };
+  });
+
+  const text = `export const defaultContent = ${JSON.stringify(copy, null, 2)};\n`;
+  files.unshift({ path: 'src/data/portfolio.js', bytes: new TextEncoder().encode(text) });
+
+  const blob = createZip(files);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'portfolio.js';
+  link.download = 'site-update.zip';
   link.click();
   URL.revokeObjectURL(url);
 }

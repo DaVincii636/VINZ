@@ -17,7 +17,7 @@ export default function EditBar({ saving, onSave, onDiscard, onExport, font, onF
         Discard
       </button>
       <button type="button" className="edit-bar__btn edit-bar__btn--ghost" onClick={onExport} disabled={saving}>
-        Export file
+        Export update
       </button>
       <button type="button" className="edit-bar__btn" onClick={onSave} disabled={saving}>
         {saving ? 'Saving...' : 'Save'}
