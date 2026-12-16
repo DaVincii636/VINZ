@@ -1,0 +1,208 @@
+.bcard-wrap {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* The card takes 95% of the contact box and is centered. Text and logo scale with the card (cqw units). */
+.bcard-scene {
+  width: 95%;
+  aspect-ratio: 1.75 / 1;
+  perspective: 1400px;
+  container-type: inline-size;
+}
+
+.bcard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.bcard.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.bcard__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 1px 2px rgba(14, 27, 61, 0.08), 0 12px 32px rgba(14, 27, 61, 0.16);
+}
+
+/* Front: fixed paper color, editable information */
+.bcard__front {
+  background: #F7F6F2;
+  color: #0E1B3D;
+  padding: 4.5cqw 5cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: clamp(0.7rem, 2.2cqw, 1.3rem);
+  line-height: 1.6;
+}
+
+.bcard__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.bcard__logo {
+  width: 9cqw;
+  height: 9cqw;
+  object-fit: contain;
+  display: block;
+}
+
+.bcard__slogan {
+  font-size: clamp(0.7rem, 2.2cqw, 1.3rem);
+  font-weight: 500;
+  color: #2448B8;
+  text-align: right;
+}
+
+.bcard__mid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2cqw;
+}
+
+.bcard__name {
+  font-size: clamp(1.1rem, 4.2cqw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #2448B8;
+}
+
+.bcard__role {
+  font-size: clamp(0.8rem, 2.4cqw, 1.4rem);
+  font-weight: 500;
+  color: #0E1B3D;
+}
+
+.bcard__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  color: #0E1B3D;
+}
+
+.bcard__address {
+  text-align: right;
+  white-space: pre-line;
+}
+
+/* Back: fixed dark blue, logo only */
+.bcard__back {
+  background: #0F2C6E;
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+}
+
+.bcard__back-logo {
+  width: 42%;
+  height: auto;
+}
+
+/* Editing on the fixed paper: keep the focus highlight light */
+.edit-mode .bcard [contenteditable="true"]:focus {
+  background: #FBF4DF;
+}
+
+/* All buttons on one row */
+.bcard-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+
+.bcard-actions .button {
+  margin-top: 0;
+}
+
+.bcard-btn,
+.bcard-actions .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.bcard-btn {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--card);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bcard-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bcard-btn--solid {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.bcard-btn:hover,
+.bcard-btn:focus-visible {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bcard {
+    transition: none;
+  }
+}
+
+/* Centering: card and buttons sit in the middle of the contact box */
+.bcard-wrap {
+  align-items: center;
+}
+
+.bcard-actions {
+  justify-content: center;
+}
+
+/* Depth: a layered shadow so the card lifts off the page in both modes */
+.bcard__face {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 12px 26px rgba(14, 27, 61, 0.22), 0 32px 64px rgba(0, 0, 0, 0.34);
+}
+
+/* Phones: icon-only buttons, so all of them fit on one row */
+@media (max-width: 640px) {
+  .bcard-actions {
+    justify-content: center;
+  }
+
+  .bcard-btn {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .bcard-btn__label {
+    display: none;
+  }
+}

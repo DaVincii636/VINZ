@@ -1,0 +1,15 @@
+:root {
+  --bg: #f5f4ef;
+  --card: #ffffff;
+  --ink: #0e1b3d;
+  --muted: #5a6478;
+  --accent: #2448b8;        /* royal blue */
+  --gold: #d4a62a;          /* gold */
+  --accent-soft: #eaf0fc;
+  --gold-soft: #fbf4df;
+  --line: #e4e6ee;
+  --radius: 20px;
+  --shadow: 0 1px 2px rgba(14, 27, 61, 0.06), 0 8px 24px rgba(14, 27, 61, 0.05);
+  --space: 1.25rem;
+  --sidebar-w: 240px;
+}

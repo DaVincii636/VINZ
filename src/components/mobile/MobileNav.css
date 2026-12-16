@@ -1,0 +1,85 @@
+/* Shown on phones and tablets only */
+.mnav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mnav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    position: fixed;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: max-content;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    transform: none;
+    z-index: 140;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.35rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Hidden while editing, so it doesn't cover the edit bar */
+  .edit-mode .mnav {
+    display: none;
+  }
+}
+
+.mnav__tab {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 44px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.mnav__tab svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.mnav__tab.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The label expands from nothing to its full width when its tab is active */
+.mnav__label {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mnav__label > span {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mnav__label b {
+  display: block;
+  padding-left: 0.2rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mnav__tab.on .mnav__label {
+  grid-template-columns: 1fr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnav__label {
+    transition: none;
+  }
+}

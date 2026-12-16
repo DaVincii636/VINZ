@@ -1,0 +1,220 @@
+/* Editable text outline */
+.edit-mode [contenteditable="true"] {
+  outline: 2px dashed var(--gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+  cursor: text;
+  min-width: 2ch;
+}
+
+.edit-mode [contenteditable="true"]:focus {
+  outline: 2px solid var(--accent);
+  background: var(--gold-soft);
+}
+
+/* Edit mode: everything gently wobbles so you can see what is editable */
+@keyframes jiggle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0.15deg); }
+}
+
+.edit-mode .card,
+.edit-mode .hero,
+.edit-mode .project,
+.edit-mode .sidebar__profile,
+.edit-mode .sidebar__link,
+.edit-mode .social-btn,
+.edit-mode .button,
+.edit-mode .services li,
+.edit-mode .tag,
+.edit-mode .visit-badge {
+  animation: jiggle 3s ease-in-out infinite;
+}
+
+/* While saving: faster wobble and a fade, until the save finishes */
+.edit-mode.is-saving .card,
+.edit-mode.is-saving .hero,
+.edit-mode.is-saving .project,
+.edit-mode.is-saving .sidebar__profile,
+.edit-mode.is-saving .sidebar__link,
+.edit-mode.is-saving .social-btn,
+.edit-mode.is-saving .button,
+.edit-mode.is-saving .services li,
+.edit-mode.is-saving .tag,
+.edit-mode.is-saving .visit-badge {
+  animation-duration: 1s;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-mode .card,
+  .edit-mode .hero,
+  .edit-mode .project,
+  .edit-mode .sidebar__profile,
+  .edit-mode .sidebar__link,
+  .edit-mode .social-btn,
+  .edit-mode .button,
+  .edit-mode .services li,
+  .edit-mode .tag,
+  .edit-mode .visit-badge {
+    animation: none;
+  }
+}
+
+/* Lines that stand in for tag lists and links while editing */
+.tags-edit {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.link-edit {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.link-edit > span:first-child {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+/* Social link fields, shown in edit mode under the icons */
+.social-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.social-edit__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.social-edit__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.social-edit__value {
+  font-size: 0.88rem;
+  word-break: break-all;
+}
+
+.social-btn--empty {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+/* Bottom bar shown in edit mode */
+.edit-bar {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  background: var(--card);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.edit-bar__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-right: 0.25rem;
+}
+
+.edit-bar__btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-bar__btn:hover:not(:disabled) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.edit-bar__btn--ghost {
+  background: var(--card);
+  color: var(--accent);
+}
+
+.edit-bar__btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.edit-bar__font {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.edit-bar__font select {
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* stops phones from zooming when tapped */
+  cursor: pointer;
+}
+
+/* Spacing for edit mode, so outlines and fields don't crowd each other */
+.edit-mode [contenteditable="true"] {
+  padding: 0.1em 0.3em;
+}
+
+.edit-mode .tags-edit {
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.edit-mode .link-edit {
+  margin-top: 0.9rem;
+}
+
+.social-edit {
+  gap: 1.1rem;
+  margin-top: 0.75rem;
+}
+
+.social-edit__row {
+  gap: 0.35rem;
+}
+
+.edit-bar {
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem 0.6rem 1.1rem;
+}

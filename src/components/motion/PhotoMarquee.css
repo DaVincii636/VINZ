@@ -1,0 +1,66 @@
+.photo-marquee {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-top: 1.5rem;
+  padding: 12px 0;
+  overflow: hidden;
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.pm-row {
+  overflow: hidden;
+}
+
+.pm-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: pm-scroll 26s linear infinite;
+}
+
+.pm-track--rev {
+  animation-direction: reverse;
+  animation-duration: 30s;
+}
+
+.photo-marquee:hover .pm-track {
+  animation-play-state: paused;
+}
+
+.pm-tile {
+  flex: none;
+  width: 96px;
+  height: 84px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.pm-tile--wide {
+  width: 140px;
+}
+
+.pm-tile img,
+.pm-tile__fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes pm-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-track {
+    animation: none;
+  }
+}

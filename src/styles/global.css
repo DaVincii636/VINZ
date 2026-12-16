@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font, 'Poppins', system-ui, sans-serif);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* App layout: sidebar on the left, content on the right */
+.app {
+  display: flex;
+  min-height: 100vh;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .app {
+    flex-direction: column;
+  }
+}
+
+/* Custom scrollbar: square corners, royal blue to gold gradient.
+   Works in Chrome, Edge and Safari. Firefox keeps its default scrollbar. */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f4ef;
+  border-left: 1px solid #e4e6ee;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2448b8 0%, #d4a62a 100%);
+  border: 3px solid #f5f4ef;
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #d4a62a 0%, #2448b8 100%);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-corner {
+  background: #f5f4ef;
+}
+
+/* Text on accent-colored buttons */
+:root {
+  --on-accent: #ffffff;
+}
+
+/* Dark mode: low-contrast slate with muted blue and gold */
+html[data-theme="dark"] {
+  --bg: #1a1e2b;
+  --card: #222839;
+  --ink: #d9dde9;
+  --muted: #9ba4ba;
+  --accent: #4a6cd0;
+  --gold: #c9a95c;
+  --accent-soft: #2a3350;
+  --gold-soft: #332b1c;
+  --line: #343b50;
+  --on-accent: #141826;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .ed__btn {
+  color: var(--on-accent);
+}
+
+html[data-theme="dark"] .ed__btn--ghost {
+  background: var(--card);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .ed__field input,
+html[data-theme="dark"] .ed__field textarea {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #1a1e2b;
+  border-left-color: #343b50;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #7c97dc 0%, #c9a95c 100%);
+  border-color: #1a1e2b;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #c9a95c 0%, #7c97dc 100%);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-corner {
+  background: #1a1e2b;
+}
+
+/* Page layers: the mesh background sits behind the sidebar and content */
+.app {
+  position: relative;
+  z-index: 0;
+}

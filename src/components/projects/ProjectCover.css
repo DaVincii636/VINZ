@@ -1,0 +1,62 @@
+.cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+/* The floating image: rises and settles on its own. Pauses while hovered. */
+.cover__float {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 2px 4px rgba(14, 27, 61, 0.08), 0 16px 32px rgba(14, 27, 61, 0.18);
+  animation: cover-float 4.5s ease-in-out infinite;
+}
+
+.cover:hover .cover__float {
+  animation-play-state: paused;
+}
+
+.cover__float img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.cover__fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.cover__slot {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--gold);
+  background: var(--gold-soft);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  animation: none;
+}
+
+.edit-mode .cover__float {
+  animation: none;
+}
+
+@keyframes cover-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover__float {
+    animation: none;
+  }
+}
