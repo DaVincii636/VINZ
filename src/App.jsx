@@ -2,21 +2,37 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import Home from './pages/Home.jsx';
 import VisitBadge from './components/VisitBadge.jsx';
-import MeshBackground from './components/background/MeshBackground.jsx';
 import MobileNav from './components/mobile/MobileNav.jsx';
+import MeshBackground from './components/background/MeshBackground.jsx';
 import EditBar from './components/edit/EditBar.jsx';
+import LoginModal from './components/auth/LoginModal.jsx';
 import { EditContext } from './components/edit/EditContext.jsx';
 import { ToastProvider, useToast } from './components/toast/Toast.jsx';
-import { loadSaved, saveContent, setIn, exportSiteUpdate } from './lib/content.js';
+import { defaultContent } from './data/portfolio.js';
+import { setIn, exportSiteUpdate } from './lib/content.js';
 import { fontStack, DEFAULT_FONT } from './lib/fonts.js';
+import { fetchContent, saveContent, logout, me } from './api/client.js';
 
 const THEME_KEY = 'vincent-portfolio-theme';
 
+// Fills in any fields missing from older saved content
+function mergeContent(saved) {
+  return {
+    ...defaultContent,
+    ...saved,
+    profile: { ...defaultContent.profile, ...saved.profile },
+    social: { ...defaultContent.social, ...saved.social },
+  };
+}
+
 function Portfolio() {
   const toast = useToast();
-  const [content, setContent] = useState(loadSaved);
+  const [content, setContent] = useState(defaultContent);
+  const [savedContent, setSavedContent] = useState(defaultContent);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
@@ -25,9 +41,42 @@ function Portfolio() {
     }
   });
 
+  // Load the saved site from the server, and check whether this browser is logged in
+  useEffect(() => {
+    let cancelled = false;
+    fetchContent()
+      .then(({ content: saved }) => {
+        if (cancelled) return;
+        const merged = saved ? mergeContent(saved) : defaultContent;
+        setContent(merged);
+        setSavedContent(merged);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error('Could not reach the server. Showing the default content.');
+      });
+    me()
+      .then(() => !cancelled && setLoggedIn(true))
+      .catch(() => !cancelled && setLoggedIn(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [toast]);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    // Browser tab icon: white logo on dark, black logo on light
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* theme resets on reload */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--font', fontStack(content.font || DEFAULT_FONT));
+  }, [content.font]);
+
+  // Browser tab icon: white logo on dark, black logo on light
+  useEffect(() => {
     let icon = document.querySelector("link[rel~='icon']");
     if (!icon) {
       icon = document.createElement('link');
@@ -36,80 +85,86 @@ function Portfolio() {
       document.head.appendChild(icon);
     }
     icon.href = theme === 'dark' ? '/logo-white-v3.png' : '/logo-black-v3.png';
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      /* theme resets on reload */
-    }
   }, [theme]);
-
-  // Apply the chosen font to the whole site
-  useEffect(() => {
-    document.documentElement.style.setProperty('--font', fontStack(content.font || DEFAULT_FONT));
-  }, [content.font]);
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
-  // Leaving edit mode without saving throws away the unsaved changes
-  const leaveEdit = useCallback(() => {
-    setContent(loadSaved());
-    setEditing(false);
-    toast.info('Edit mode closed. Unsaved changes were discarded.');
-  }, [toast]);
-
-  // Turns edit mode on or off. Alt + Shift + V on a computer, the pencil button on a phone.
-  const toggleEdit = () => {
-    if (editing) {
-      leaveEdit();
-    } else {
-      setEditing(true);
-      toast.info('Edit mode on. Tap any highlighted text to change it.');
-    }
+  const enterEdit = () => {
+    setEditing(true);
+    toast.info('Edit mode on. Click any highlighted text to change it.');
   };
 
-  // Alt + Shift + V toggles edit mode. Escape leaves it.
+  const leaveEdit = useCallback(() => {
+    setContent(savedContent);
+    setEditing(false);
+    toast.info('Edit mode closed. Unsaved changes were discarded.');
+  }, [savedContent, toast]);
+
+  // Alt + Shift + V: log in first if needed, then edit. Escape leaves edit mode.
   useEffect(() => {
     const onKey = (e) => {
       if (e.altKey && e.shiftKey && e.code === 'KeyV') {
         e.preventDefault();
-        toggleEdit();
+        if (editing) leaveEdit();
+        else if (loggedIn) enterEdit();
+        else setLoginOpen(true);
       } else if (e.key === 'Escape' && editing) {
         leaveEdit();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [editing, leaveEdit, toast, toggleEdit]);
+  }, [editing, loggedIn, leaveEdit]);
 
   const updateField = useCallback((path, value) => {
     setContent((current) => setIn(current, path, value));
   }, []);
 
-  // Save waits briefly so the wobble is visible, then stores the changes
-  const save = () => {
-    const snapshot = content;
+  // Saves to the database. The short wait keeps the saving animation visible.
+  const save = async () => {
     setSaving(true);
-    window.setTimeout(() => {
-      const ok = saveContent(snapshot);
-      setSaving(false);
-      if (ok) {
+    try {
+      await Promise.all([saveContent(content), new Promise((resolve) => setTimeout(resolve, 800))]);
+      setSavedContent(content);
+      setEditing(false);
+      toast.success('Changes saved. Everyone sees them after a refresh.');
+    } catch (err) {
+      if (err.status === 401) {
+        setLoggedIn(false);
         setEditing(false);
-        toast.success('Changes saved');
+        setLoginOpen(true);
+        toast.error('Your session ended. Log in again to save.');
       } else {
-        toast.error('Could not save in this browser. Use Export file instead.');
+        toast.error(err.message);
       }
-    }, 800);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const discard = () => {
-    setContent(loadSaved());
+    setContent(savedContent);
     setEditing(false);
     toast.info('Changes discarded');
   };
 
   const exportFile = () => {
     exportSiteUpdate(content);
-    toast.info('Update downloaded. Extract site-update.zip over the project folder, then push to GitHub.');
+    toast.info('Backup downloaded.');
+  };
+
+  const logoutNow = async () => {
+    await logout().catch(() => {});
+    setLoggedIn(false);
+    setEditing(false);
+    setContent(savedContent);
+    toast.info('Logged out');
+  };
+
+  const onLoginSuccess = () => {
+    setLoggedIn(true);
+    setLoginOpen(false);
+    enterEdit();
   };
 
   const contextValue = useMemo(() => ({ editing, updateField }), [editing, updateField]);
@@ -118,7 +173,7 @@ function Portfolio() {
     <EditContext.Provider value={contextValue}>
       <div className={`app${editing ? ' edit-mode' : ''}${saving ? ' is-saving' : ''}`}>
         <MeshBackground />
-        <Sidebar content={content} theme={theme} onToggleTheme={toggleTheme} onToggleEdit={toggleEdit} />
+        <Sidebar content={content} theme={theme} onToggleTheme={toggleTheme} />
         <main className="main">
           <Home content={content} />
         </main>
@@ -130,11 +185,13 @@ function Portfolio() {
             onSave={save}
             onDiscard={discard}
             onExport={exportFile}
+            onLogout={logoutNow}
             font={content.font || DEFAULT_FONT}
             onFontChange={(id) => updateField(['font'], id)}
           />
         )}
       </div>
+      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onSuccess={onLoginSuccess} />}
     </EditContext.Provider>
   );
 }

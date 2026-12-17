@@ -1,7 +1,7 @@
 import { FONT_OPTIONS } from '../../lib/fonts.js';
 import './EditContext.css';
 
-export default function EditBar({ saving, onSave, onDiscard, onExport, font, onFontChange }) {
+export default function EditBar({ saving, onSave, onDiscard, onExport, onLogout, font, onFontChange }) {
   return (
     <div className="edit-bar" role="toolbar" aria-label="Edit mode">
       <span className="edit-bar__label">Edit mode</span>
@@ -17,7 +17,10 @@ export default function EditBar({ saving, onSave, onDiscard, onExport, font, onF
         Discard
       </button>
       <button type="button" className="edit-bar__btn edit-bar__btn--ghost" onClick={onExport} disabled={saving}>
-        Export update
+        Export backup
+      </button>
+      <button type="button" className="edit-bar__btn edit-bar__btn--ghost" onClick={onLogout} disabled={saving}>
+        Log out
       </button>
       <button type="button" className="edit-bar__btn" onClick={onSave} disabled={saving}>
         {saving ? 'Saving...' : 'Save'}
