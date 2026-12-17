@@ -97,7 +97,7 @@ function Portfolio() {
 
   // The opening screen stays long enough for the logo to finish drawing and filling, even if the content loads sooner
   useEffect(() => {
-    const timer = setTimeout(() => setMinTimeDone(true), 1700);
+    const timer = setTimeout(() => setMinTimeDone(true), 1450);
     return () => clearTimeout(timer);
   }, []);
 
