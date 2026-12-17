@@ -83,3 +83,9 @@
     transition: none;
   }
 }
+
+/* Dark mode: the active tab uses a bright gold, so it stands out against the navy */
+html[data-theme="dark"] .mnav__tab.on {
+  color: #FFD966;
+  background: rgba(255, 217, 102, 0.14);
+}

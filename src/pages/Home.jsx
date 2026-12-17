@@ -76,12 +76,22 @@ export default function Home({ content }) {
           </div>
         </Reveal>
 
-        <Reveal as="section" id="about" className="card" delay={80}>
+        <Reveal as="section" id="services" className="card card--wide" delay={80}>
           <header className="card__head">
-            <span className="card__icon"><UserIcon /></span>
-            <h2>About</h2>
+            <span className="card__icon"><LayersIcon /></span>
+            <h2>Services</h2>
           </header>
-          <EditableText as="p" multiline path={['profile', 'about']} value={profile.about} />
+          <ul className="services">
+            {services.map((s, i) => (
+              <li key={i}>
+                <span className="services__num">0{i + 1}</span>
+                <div>
+                  <EditableText as="strong" path={['services', i, 'title']} value={s.title} />
+                  <EditableText as="p" multiline path={['services', i, 'detail']} value={s.detail} />
+                </div>
+              </li>
+            ))}
+          </ul>
         </Reveal>
 
         <Reveal as="section" className="card" delay={160}>
@@ -100,22 +110,12 @@ export default function Home({ content }) {
           )}
         </Reveal>
 
-        <Reveal as="section" id="services" className="card card--wide" delay={80}>
+        <Reveal as="section" id="about" className="card" delay={80}>
           <header className="card__head">
-            <span className="card__icon"><LayersIcon /></span>
-            <h2>Services</h2>
+            <span className="card__icon"><UserIcon /></span>
+            <h2>About</h2>
           </header>
-          <ul className="services">
-            {services.map((s, i) => (
-              <li key={i}>
-                <span className="services__num">0{i + 1}</span>
-                <div>
-                  <EditableText as="strong" path={['services', i, 'title']} value={s.title} />
-                  <EditableText as="p" multiline path={['services', i, 'detail']} value={s.detail} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <EditableText as="p" multiline path={['profile', 'about']} value={profile.about} />
         </Reveal>
 
         <Reveal as="section" id="contact" className="card card--full" delay={80}>

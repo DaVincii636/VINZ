@@ -6,6 +6,7 @@ import MobileNav from './components/mobile/MobileNav.jsx';
 import MeshBackground from './components/background/MeshBackground.jsx';
 import EditBar from './components/edit/EditBar.jsx';
 import LoginModal from './components/auth/LoginModal.jsx';
+import Splash from './components/loading/Splash.jsx';
 import { EditContext } from './components/edit/EditContext.jsx';
 import { ToastProvider, useToast } from './components/toast/Toast.jsx';
 import { defaultContent } from './data/portfolio.js';
@@ -29,6 +30,9 @@ function Portfolio() {
   const toast = useToast();
   const [content, setContent] = useState(defaultContent);
   const [savedContent, setSavedContent] = useState(defaultContent);
+  const [loaded, setLoaded] = useState(false);
+  const [minTimeDone, setMinTimeDone] = useState(false);
+  const [splashGone, setSplashGone] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -41,7 +45,8 @@ function Portfolio() {
     }
   });
 
-  // Load the saved site from the server, and check whether this browser is logged in
+  // Load the saved site from the server, and check whether this browser is logged in.
+  // The skeleton shows until this finishes, so the default content never flashes first.
   useEffect(() => {
     let cancelled = false;
     fetchContent()
@@ -50,9 +55,12 @@ function Portfolio() {
         const merged = saved ? mergeContent(saved) : defaultContent;
         setContent(merged);
         setSavedContent(merged);
+        setLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) toast.error('Could not reach the server. Showing the default content.');
+        if (cancelled) return;
+        toast.error('Could not reach the server. Showing the default content.');
+        setLoaded(true);
       });
     me()
       .then(() => !cancelled && setLoggedIn(true))
@@ -86,6 +94,12 @@ function Portfolio() {
     }
     icon.href = theme === 'dark' ? '/logo-white-v3.png' : '/logo-black-v3.png';
   }, [theme]);
+
+  // The opening screen stays long enough for the logo to finish drawing and filling, even if the content loads sooner
+  useEffect(() => {
+    const timer = setTimeout(() => setMinTimeDone(true), 1700);
+    return () => clearTimeout(timer);
+  }, []);
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
@@ -173,12 +187,17 @@ function Portfolio() {
     <EditContext.Provider value={contextValue}>
       <div className={`app${editing ? ' edit-mode' : ''}${saving ? ' is-saving' : ''}`}>
         <MeshBackground />
-        <Sidebar content={content} theme={theme} onToggleTheme={toggleTheme} />
-        <main className="main">
-          <Home content={content} />
-        </main>
-        <VisitBadge />
-        <MobileNav nav={content.nav} />
+        {loaded ? (
+          <>
+            <Sidebar content={content} theme={theme} onToggleTheme={toggleTheme} />
+            <main className="main">
+              <Home content={content} />
+            </main>
+            <VisitBadge />
+            <MobileNav nav={content.nav} />
+          </>
+        ) : null}
+        {!splashGone && <Splash leaving={loaded && minTimeDone} onGone={() => setSplashGone(true)} />}
         {editing && (
           <EditBar
             saving={saving}
