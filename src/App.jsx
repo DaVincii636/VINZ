@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import Home from './pages/Home.jsx';
 import VisitBadge from './components/VisitBadge.jsx';
@@ -15,6 +15,7 @@ import { fontStack, DEFAULT_FONT } from './lib/fonts.js';
 import { fetchContent, saveContent, logout, me } from './api/client.js';
 
 const THEME_KEY = 'vincent-portfolio-theme';
+const CACHE_KEY = 'vincent-portfolio-cache';
 
 // Fills in any fields missing from older saved content
 function mergeContent(saved) {
@@ -26,15 +27,39 @@ function mergeContent(saved) {
   };
 }
 
+// The last content this browser saw. Lets a return visit show the site immediately.
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? mergeContent(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(content) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(content));
+  } catch {
+    /* storage full or unavailable: the site just loads from the server */
+  }
+}
+
 function Portfolio() {
   const toast = useToast();
-  const [content, setContent] = useState(defaultContent);
-  const [savedContent, setSavedContent] = useState(defaultContent);
-  const [loaded, setLoaded] = useState(false);
+  const [cached] = useState(() => readCache());
+  const [content, setContent] = useState(cached || defaultContent);
+  const [savedContent, setSavedContent] = useState(cached || defaultContent);
+  const [loaded, setLoaded] = useState(Boolean(cached));
+  const editingRef = useRef(false);
   const [minTimeDone, setMinTimeDone] = useState(false);
   const [splashGone, setSplashGone] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    editingRef.current = editing;
+  }, [editing]);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
@@ -53,8 +78,10 @@ function Portfolio() {
       .then(({ content: saved }) => {
         if (cancelled) return;
         const merged = saved ? mergeContent(saved) : defaultContent;
-        setContent(merged);
+        writeCache(merged);
         setSavedContent(merged);
+        // Don't replace what someone is editing right now
+        if (!editingRef.current) setContent(merged);
         setLoaded(true);
       })
       .catch(() => {
