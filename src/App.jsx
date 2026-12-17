@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Sidebar from './components/Sidebar.jsx';
 import Home from './pages/Home.jsx';
 import VisitBadge from './components/VisitBadge.jsx';
@@ -128,7 +129,38 @@ function Portfolio() {
     return () => clearTimeout(timer);
   }, []);
 
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  // Switching mode: the new theme spreads out from the button like water.
+  // Browsers without that support get a smooth fade instead.
+  const toggleTheme = (event) => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!document.startViewTransition || reduce) {
+      document.documentElement.classList.add('theme-fade');
+      document.documentElement.setAttribute('data-theme', next);
+      setTheme(next);
+      setTimeout(() => document.documentElement.classList.remove('theme-fade'), 900);
+      return;
+    }
+
+    const x = event?.clientX ?? window.innerWidth / 2;
+    const y = event?.clientY ?? window.innerHeight / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => {
+        document.documentElement.setAttribute('data-theme', next);
+        setTheme(next);
+      });
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 800, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    });
+  };
 
   const enterEdit = () => {
     setEditing(true);
