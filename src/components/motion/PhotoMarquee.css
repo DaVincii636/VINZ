@@ -28,9 +28,6 @@
   animation-duration: 30s;
 }
 
-.photo-marquee:hover .pm-track {
-  animation-play-state: paused;
-}
 
 .pm-tile {
   flex: none;
