@@ -464,3 +464,28 @@ html[data-theme="dark"] .card__icon {
   border-style: solid;
   outline: none;
 }
+
+/* Services numbers: bigger, and gold in dark mode so they stand out on the glass */
+.services__num {
+  font-size: 1.6rem;
+  font-weight: 700;
+  min-width: 2.8rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .services__num {
+  color: #ffd966;
+}
+
+/* Tagline: one line on every screen */
+.hero__title {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .hero__title {
+    white-space: nowrap;
+    font-size: clamp(1.1rem, 4.6vw, 2rem);
+  }
+}

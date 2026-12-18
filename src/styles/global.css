@@ -235,3 +235,20 @@ html[data-theme="dark"] .visit-badge {
 .edit-bar {
   border: 1.5px solid rgba(212, 166, 42, 0.6);
 }
+
+/* Readability on glass: slightly more solid glass and stronger text colors */
+:root {
+  --glass-tint: rgba(255, 255, 255, 0.36);
+  --muted: #3a445c;
+}
+
+html[data-theme="dark"] {
+  --glass-tint: rgba(36, 44, 68, 0.44);
+  --ink: #f4f6fb;
+  --muted: #c9d1e3;
+}
+
+html[data-theme="dark"] .edit-bar__label,
+html[data-theme="dark"] .edit-bar__btn--ghost {
+  color: #d9e2ff;
+}
