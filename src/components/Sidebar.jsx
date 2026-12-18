@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FaFacebook, FaLinkedin, FaDiscord } from 'react-icons/fa';
 import { HomeIcon, FolderIcon, LayersIcon, UserIcon, MailIcon, MoonIcon, SunIcon } from './icons/Icons.jsx';
 import { useEdit, EditableText } from './edit/EditContext.jsx';
+import ProfilePhoto from './profile/ProfilePhoto.jsx';
 import './Sidebar.css';
 
 const COLLAPSE_KEY = 'vincent-portfolio-sidebar-collapsed';
@@ -79,14 +80,15 @@ export default function Sidebar({ content, theme, onToggleTheme }) {
   };
 
   const isDark = theme === 'dark';
+  const logo = isDark ? '/logo-white-v3.png' : '/logo-black-v3.png';
   const shownSocial = editing ? socialLinks : socialLinks.filter((l) => social[l.key]);
 
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
-      <div className="sidebar__profile">
-        {/* Hovering over the photo shows the collapse button in its place */}
-        <div className="sidebar__avatar-wrap">
-          <img className="sidebar__photo" src="/profile.jpg" alt={profile.name} />
+      {/* Logo on the left, collapse button on the right. When collapsed, the button replaces the logo on hover. */}
+      <div className="sidebar__top">
+        <div className="sidebar__brand">
+          <img className="sidebar__logo" src={logo} alt="" />
           <button
             type="button"
             className="sidebar__toggle"
@@ -98,6 +100,10 @@ export default function Sidebar({ content, theme, onToggleTheme }) {
             <ToggleIcon />
           </button>
         </div>
+      </div>
+
+      <div className="sidebar__profile">
+        <ProfilePhoto photo={profile.photo} />
         <EditableText as="h2" className="sidebar__name" path={['profile', 'shortName']} value={profile.shortName} />
         <EditableText as="p" className="sidebar__title" path={['profile', 'title']} value={profile.title} />
       </div>
