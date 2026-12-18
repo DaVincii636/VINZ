@@ -271,3 +271,15 @@
     display: none;
   }
 }
+
+/* Collapsed: the logo sits in the middle of the rail */
+@media (min-width: 861px) {
+  .sidebar--collapsed .sidebar__top {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sidebar--collapsed .sidebar__brand {
+    margin: 0 auto;
+  }
+}
