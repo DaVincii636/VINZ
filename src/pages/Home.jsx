@@ -46,7 +46,7 @@ export default function Home({ content }) {
             {projects.map((p, i) => (
               <article key={i} className="project">
                 <EditableText as="h3" path={['projects', i, 'title']} value={p.title} />
-                <ProjectCarousel images={normalizeImages(p.images || [])} hue={212 + ((i * 23) % 60)} />
+                <ProjectCarousel images={normalizeImages(p.images || [])} hue={212 + ((i * 23) % 60)} onOpen={() => !editing && setOpenIndex(i)} />
                 <EditableText as="p" multiline path={['projects', i, 'description']} value={p.description} />
                 <div className="project__foot">
                   {editing ? (
@@ -57,11 +57,6 @@ export default function Home({ content }) {
                         <span key={t} className="tag">{t}</span>
                       ))}
                     </div>
-                  )}
-                  {!editing && (
-                    <button type="button" className="project__eye" onClick={() => setOpenIndex(i)} aria-label="View project details" title="View project">
-                      <EyeIcon />
-                    </button>
                   )}
                 </div>
                 {editing && (

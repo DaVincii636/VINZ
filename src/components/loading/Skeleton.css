@@ -1,0 +1,152 @@
+.skeleton {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.skeleton__sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.skeleton__nav {
+  width: 100%;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.skeleton__main {
+  flex: 1;
+  min-width: 0;
+  padding: 3rem clamp(1rem, 4vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1100px;
+}
+
+.skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.skeleton__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.5rem;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Grey shapes that gently shimmer */
+.sk {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--line) 25%, var(--card) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+
+.sk--logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+
+.sk--line {
+  height: 14px;
+  width: 70%;
+}
+
+.sk--name {
+  width: 60%;
+  height: 18px;
+}
+
+.sk--sub {
+  width: 40%;
+}
+
+.sk--nav {
+  height: 44px;
+  border-radius: 12px;
+}
+
+.sk--eyebrow {
+  width: 180px;
+  height: 12px;
+}
+
+.sk--title {
+  width: min(560px, 90%);
+  height: 48px;
+}
+
+.sk--strip {
+  width: 100%;
+  height: 110px;
+  border-radius: 20px;
+}
+
+.sk--heading {
+  width: 55%;
+  height: 16px;
+}
+
+.sk--img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  height: auto;
+}
+
+.sk--short {
+  width: 45%;
+}
+
+@keyframes sk-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Phones: the sidebar becomes a top bar, the grid is one column */
+@media (max-width: 860px) {
+  .skeleton {
+    flex-direction: column;
+  }
+
+  .skeleton__sidebar {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0.75rem 1rem;
+  }
+
+  .skeleton__nav {
+    display: none;
+  }
+
+  .skeleton__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}

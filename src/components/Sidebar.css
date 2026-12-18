@@ -383,3 +383,108 @@
     margin-top: 0;
   }
 }
+
+/* Photo: slightly soft, with the collapse button appearing on hover */
+.sidebar__avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+}
+
+.sidebar__photo {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: blur(0.6px);
+  box-shadow: var(--shadow);
+  transition: opacity 0.2s ease;
+}
+
+.sidebar__avatar-wrap .sidebar__toggle {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sidebar__avatar-wrap:hover .sidebar__photo,
+.sidebar__avatar-wrap:focus-within .sidebar__photo {
+  opacity: 0.2;
+}
+
+.sidebar__avatar-wrap:hover .sidebar__toggle,
+.sidebar__avatar-wrap:focus-within .sidebar__toggle {
+  opacity: 1;
+}
+
+.sidebar--collapsed .sidebar__photo {
+  width: 52px;
+  height: 52px;
+}
+
+.sidebar--collapsed .sidebar__avatar-wrap {
+  width: 52px;
+  height: 52px;
+}
+
+.sidebar--collapsed .sidebar__avatar-wrap .sidebar__toggle {
+  width: 40px;
+  height: 40px;
+}
+
+/* Phones: no collapse button, the photo stays visible */
+@media (max-width: 860px) {
+  .sidebar__avatar-wrap .sidebar__toggle {
+    display: none;
+  }
+
+  .sidebar__avatar-wrap,
+  .sidebar--collapsed .sidebar__avatar-wrap {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .sidebar__photo,
+  .sidebar--collapsed .sidebar__photo {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Collapsed sidebar: hovering an icon shows its label beside it */
+@media (min-width: 861px) {
+  .sidebar--collapsed {
+    overflow: visible;
+  }
+
+  .sidebar--collapsed .sidebar__link {
+    position: relative;
+  }
+
+  .sidebar--collapsed .sidebar__link:hover .sidebar__label,
+  .sidebar--collapsed .sidebar__link:focus-visible .sidebar__label {
+    display: block;
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    padding: 0.45rem 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+    z-index: 30;
+    pointer-events: none;
+  }
+}

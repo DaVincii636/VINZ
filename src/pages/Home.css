@@ -435,3 +435,10 @@ html[data-theme="dark"] .card__icon {
     padding-bottom: 6.5rem;
   }
 }
+
+/* Calmer page: cards don't lift or animate on hover */
+.card,
+.card:hover {
+  transition: none;
+  transform: none;
+}

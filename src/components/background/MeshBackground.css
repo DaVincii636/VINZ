@@ -89,3 +89,8 @@ html[data-theme="dark"] .mesh__blob--4 {
     animation: none;
   }
 }
+
+/* Calmer page: the background stays still */
+.mesh__blob {
+  animation: none !important;
+}

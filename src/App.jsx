@@ -252,7 +252,7 @@ function Portfolio() {
             <main className="main">
               <Home content={content} />
             </main>
-            <VisitBadge />
+            {loggedIn && <VisitBadge />}
             <MobileNav nav={content.nav} />
           </>
         ) : null}

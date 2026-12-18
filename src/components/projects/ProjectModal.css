@@ -4,31 +4,35 @@
   z-index: 300;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
+  padding: 1.25rem;
   background: rgba(14, 27, 61, 0.75);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  animation: proj-modal-fade 0.25s ease;
 }
 
 .proj-modal__panel {
   position: relative;
   width: min(760px, 100%);
-  max-height: 90vh;
+  max-height: 92vh;
   overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  padding: 2rem;
+  gap: 1rem;
+  padding: 1.75rem;
   background: var(--card);
   border-radius: 20px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
 }
 
+.proj-modal__panel::-webkit-scrollbar {
+  display: none;
+}
+
 .proj-modal__close {
   position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
+  top: 0.5rem;
+  right: 0.5rem;
   width: 44px;
   height: 44px;
   border: none;
@@ -40,28 +44,63 @@
 }
 
 .proj-modal__title {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   color: var(--accent);
   padding-right: 2.5rem;
 }
 
-.proj-modal__gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  align-items: start;
-  gap: 0.6rem;
-}
-
-.proj-modal__shot {
-  border-radius: 12px;
+/* The big picture: its frame matches the picture, nothing is cut off */
+.proj-modal__stage {
+  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
   overflow: hidden;
+  border-radius: 14px;
   background: var(--bg);
 }
 
-.proj-modal__shot img {
+.proj-modal__stage img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  display: block;
+}
+
+/* Thumbnail strip, with a highlight that slides to the picture on show */
+.proj-modal__strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  gap: 8px;
+}
+
+.proj-modal__ind {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(var(--n) * (100% + 8px) / var(--count));
+  width: calc((100% - (var(--count) - 1) * 8px) / var(--count));
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  pointer-events: none;
+  z-index: 2;
+  transition: left 0.4s ease;
+}
+
+.proj-modal__thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.proj-modal__thumb img {
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
@@ -80,58 +119,12 @@
   align-self: flex-start;
 }
 
-@keyframes proj-modal-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .proj-modal__overlay {
-    animation: none;
-  }
-}
-
-/* No visible scrollbars in the popup */
-.proj-modal__panel {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.proj-modal__panel::-webkit-scrollbar {
-  display: none;
-}
-
-/* Phones: pictures sit side by side and swipe sideways, each at its own proportions */
 @media (max-width: 640px) {
   .proj-modal__panel {
-    padding: 1.5rem 1.1rem 1.25rem;
-    overflow-x: hidden;
+    padding: 1.4rem 1.1rem 1.25rem;
   }
 
-  .proj-modal__gallery {
-    display: flex;
-    grid-template-columns: none;
-    align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding-bottom: 0.2rem;
-  }
-
-  .proj-modal__gallery::-webkit-scrollbar {
-    display: none;
-  }
-
-  .proj-modal__shot {
-    flex: none;
-    height: 52vh;
-    width: auto;
-    max-width: 85vw;
-    scroll-snap-align: center;
+  .proj-modal__stage {
+    width: 100% !important;
   }
 }

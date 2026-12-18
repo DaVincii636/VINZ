@@ -68,7 +68,7 @@ export default function Sidebar({ content, theme, onToggleTheme }) {
     return () => observer.disconnect();
   }, [nav]);
 
-  // Smooth scroll to the section, like moving between pages
+  // Smooth scroll to the section
   const goTo = (event, id) => {
     const target = document.getElementById(id);
     if (!target) return;
@@ -79,26 +79,25 @@ export default function Sidebar({ content, theme, onToggleTheme }) {
   };
 
   const isDark = theme === 'dark';
-  const logo = isDark ? '/logo-white-v3.png' : '/logo-black-v3.png';
   const shownSocial = editing ? socialLinks : socialLinks.filter((l) => social[l.key]);
 
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
-      <div className="sidebar__top">
-        <button
-          type="button"
-          className="sidebar__toggle"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          <ToggleIcon />
-        </button>
-      </div>
-
       <div className="sidebar__profile">
-        <img className="sidebar__logo" src={logo} alt={`${profile.shortName} logo`} width="52" height="52" />
+        {/* Hovering over the photo shows the collapse button in its place */}
+        <div className="sidebar__avatar-wrap">
+          <img className="sidebar__photo" src="/profile.jpg" alt={profile.name} />
+          <button
+            type="button"
+            className="sidebar__toggle"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <ToggleIcon />
+          </button>
+        </div>
         <EditableText as="h2" className="sidebar__name" path={['profile', 'shortName']} value={profile.shortName} />
         <EditableText as="p" className="sidebar__title" path={['profile', 'title']} value={profile.title} />
       </div>
