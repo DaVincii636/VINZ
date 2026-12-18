@@ -283,3 +283,11 @@
     margin: 0 auto;
   }
 }
+
+/* Phones: space above the photo, so it doesn't touch the top of the screen */
+@media (max-width: 860px) {
+  .sidebar,
+  .sidebar--collapsed {
+    padding: 2.6rem 1rem 1rem;
+  }
+}

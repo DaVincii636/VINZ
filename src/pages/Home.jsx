@@ -4,6 +4,7 @@ import PhotoMarquee from '../components/motion/PhotoMarquee.jsx';
 import ProjectPictures from '../components/projects/ProjectPictures.jsx';
 import ProjectModal from '../components/projects/ProjectModal.jsx';
 import ProjectCarousel from '../components/projects/ProjectCarousel.jsx';
+import AddProjectModal from '../components/projects/AddProjectModal.jsx';
 import BusinessCard from '../components/card/BusinessCard.jsx';
 import { useEdit, EditableText } from '../components/edit/EditContext.jsx';
 import { normalizeImages } from '../lib/images.js';
@@ -22,8 +23,9 @@ function EyeIcon() {
 }
 
 export default function Home({ content }) {
-  const { editing } = useEdit();
+  const { editing, updateField } = useEdit();
   const [openIndex, setOpenIndex] = useState(null);
+  const [addOpen, setAddOpen] = useState(false);
   const { profile, projects, services, skills, contactText } = content;
   const allPictures = projects.flatMap((p) => normalizeImages(p.images || []));
   const openProject = !editing && openIndex !== null ? projects[openIndex] : null;
@@ -41,6 +43,11 @@ export default function Home({ content }) {
           <header className="card__head">
             <span className="card__icon"><FolderIcon /></span>
             <h2>Projects</h2>
+            {editing && (
+              <button type="button" className="add-project-btn" onClick={() => setAddOpen(true)}>
+                + Add project
+              </button>
+            )}
           </header>
           <div className="project-grid">
             {projects.map((p, i) => (
@@ -124,6 +131,12 @@ export default function Home({ content }) {
       </div>
 
       {openProject && <ProjectModal project={openProject} onClose={() => setOpenIndex(null)} />}
+      {addOpen && (
+        <AddProjectModal
+          onClose={() => setAddOpen(false)}
+          onCreate={(project) => updateField(['projects'], [...projects, project])}
+        />
+      )}
 
       <footer className="footer">
         <p>&copy; {new Date().getFullYear()} {profile.name}</p>

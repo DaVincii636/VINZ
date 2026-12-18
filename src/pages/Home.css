@@ -442,3 +442,25 @@ html[data-theme="dark"] .card__icon {
   transition: none;
   transform: none;
 }
+
+/* Add project button, top right of the Projects box (edit mode only) */
+.add-project-btn {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px dashed var(--gold);
+  background: var(--gold-soft);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.add-project-btn:hover,
+.add-project-btn:focus-visible {
+  border-style: solid;
+  outline: none;
+}

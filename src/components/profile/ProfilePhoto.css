@@ -62,3 +62,11 @@
     height: 96px;
   }
 }
+
+/* Phones: a bigger photo */
+@media (max-width: 860px) {
+  .pp__frame {
+    width: 132px;
+    height: 132px;
+  }
+}
