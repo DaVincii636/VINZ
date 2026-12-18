@@ -99,3 +99,16 @@
     transition: none;
   }
 }
+
+/* Each picture fills the card width, the same size as the Task Dashboard picture */
+.pc {
+  padding: 0;
+}
+
+.pc__track {
+  transform: translateX(calc(var(--n, 0) * -1 * (100% + 10px)));
+}
+
+.pc__slide {
+  width: 100%;
+}

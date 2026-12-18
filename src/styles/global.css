@@ -199,3 +199,39 @@ html[data-theme="dark"] {
 .edit-bar {
   border: 1.5px solid rgba(212, 166, 42, 0.6);
 }
+
+/* Liquid glass, closer to iPhone: more see-through, stronger blur, light edges */
+:root {
+  --glass-tint: rgba(255, 255, 255, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="dark"] {
+  --glass-tint: rgba(40, 48, 72, 0.26);
+  --glass-border: rgba(255, 255, 255, 0.2);
+}
+
+.card,
+.mnav,
+.edit-bar,
+.visit-badge,
+.add-project__panel,
+.login__panel {
+  background-color: var(--glass-tint);
+  background-image: var(--glass-texture), linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.16) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 40px rgba(14, 27, 61, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .mnav,
+html[data-theme="dark"] .edit-bar,
+html[data-theme="dark"] .visit-badge {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.edit-bar {
+  border: 1.5px solid rgba(212, 166, 42, 0.6);
+}
