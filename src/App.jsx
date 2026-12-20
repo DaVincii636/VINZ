@@ -7,6 +7,7 @@ import MobileNav from './components/mobile/MobileNav.jsx';
 import MeshBackground from './components/background/MeshBackground.jsx';
 import EditBar from './components/edit/EditBar.jsx';
 import LoginModal from './components/auth/LoginModal.jsx';
+import TechEditor from './components/tech/TechEditor.jsx';
 import Splash from './components/loading/Splash.jsx';
 import { EditContext } from './components/edit/EditContext.jsx';
 import { ToastProvider, useToast } from './components/toast/Toast.jsx';
@@ -63,6 +64,7 @@ function Portfolio() {
   }, [editing]);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [techName, setTechName] = useState(null);
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
@@ -240,7 +242,10 @@ function Portfolio() {
     enterEdit();
   };
 
-  const contextValue = useMemo(() => ({ editing, updateField }), [editing, updateField]);
+  const contextValue = useMemo(
+    () => ({ editing, updateField, techs: content.techs || {}, openTech: setTechName }),
+    [editing, updateField, content.techs]
+  );
 
   return (
     <EditContext.Provider value={contextValue}>
@@ -270,6 +275,17 @@ function Portfolio() {
         )}
       </div>
       {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onSuccess={onLoginSuccess} />}
+      {techName && (
+        <TechEditor
+          name={techName}
+          current={(content.techs || {})[techName.trim().toLowerCase()]}
+          onClose={() => setTechName(null)}
+          onSave={(value) => {
+            updateField(['techs', techName.trim().toLowerCase()], value);
+            setTechName(null);
+          }}
+        />
+      )}
     </EditContext.Provider>
   );
 }

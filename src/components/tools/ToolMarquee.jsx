@@ -1,4 +1,5 @@
-import { findTech } from '../tech/TechTag.jsx';
+import { useEdit } from '../edit/EditContext.jsx';
+import { resolveTech } from '../tech/TechTag.jsx';
 import './ToolMarquee.css';
 
 // Adapted from the BrewedOps Motion Library "Logo marquee" snippet
@@ -7,16 +8,19 @@ import './ToolMarquee.css';
 const TOOLS = ['VS Code', 'Visual Studio Community', 'Claude', 'Gemini', 'BrewedOps'];
 
 function Row({ names, reverse }) {
-  const items = names.map((n) => findTech(n)).filter(Boolean);
+  const { techs } = useEdit();
+  const items = names.map((n) => resolveTech(n, techs));
   const loop = [...items, ...items];
   return (
     <div className="tool-marquee__row">
       <div className={`tool-marquee__track${reverse ? ' tool-marquee__track--rev' : ''}`}>
         {loop.map(({ label, Icon, color }, k) => (
           <span key={k} className="tool-chip">
-            <span className="tool-chip__icon" style={{ color }}>
-              <Icon />
-            </span>
+            {Icon && (
+              <span className="tool-chip__icon" style={{ color }}>
+                <Icon />
+              </span>
+            )}
             {label}
           </span>
         ))}

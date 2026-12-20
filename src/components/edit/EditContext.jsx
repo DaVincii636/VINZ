@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import './EditContext.css';
 
-export const EditContext = createContext({ editing: false, updateField: () => {} });
+export const EditContext = createContext({ editing: false, updateField: () => {}, techs: {}, openTech: () => {} });
 
 export const useEdit = () => useContext(EditContext);
 

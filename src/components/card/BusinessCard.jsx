@@ -1,16 +1,23 @@
 import { useState } from 'react';
-import { EditableText } from '../edit/EditContext.jsx';
+import { useEdit, EditableText } from '../edit/EditContext.jsx';
 import { useToast } from '../toast/Toast.jsx';
 import './BusinessCard.css';
 
-// Gold chevrons from the inspo card
+// Colors from the inspo card
+const GOLD_LIGHT = '#F9E7A6';
+const GOLD = '#E3B955';
+const GOLD_DARK = '#B8862B';
+const NAVY = '#0E2470';
+const NAVY_BACK = '#0F2C6E';
+
+// Gold chevrons on the information side
 function Chevrons() {
   return (
     <svg className="bcard__chev" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="bcGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F6DD8A" />
-          <stop offset="1" stopColor="#B8862B" />
+          <stop offset="0" stopColor={GOLD_LIGHT} />
+          <stop offset="1" stopColor={GOLD_DARK} />
         </linearGradient>
       </defs>
       <polygon points="170,0 215,0 295,120 215,240 170,240 250,120" fill="url(#bcGold)" />
@@ -19,30 +26,49 @@ function Chevrons() {
   );
 }
 
-// Fixed card colors, so the card looks the same in light and dark mode
-const PAPER = '#0F2C6E';
-const BLUE = '#F4D27A';
-const INK = '#FFFFFF';
-const GOLD = '#D4A62A';
-
-function FlipIcon() {
+function PhoneIco() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
-      <path d="M21 3v5h-5" />
-      <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
-      <path d="M3 21v-5h5" />
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
     </svg>
   );
 }
 
-function DownloadIcon() {
+function MailIco() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3v12" />
-      <path d="m7 10 5 5 5-5" />
-      <path d="M5 21h14" />
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m2 6 10 7 10-7" />
     </svg>
+  );
+}
+
+function GlobeIco() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
+    </svg>
+  );
+}
+
+function PinIco() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
+
+// One contact line with its icon box. Hidden in the card when empty (shown while editing).
+function Row({ show, icon, children }) {
+  if (!show) return null;
+  return (
+    <div className="bcard__row">
+      <span className="bcard__ico">{icon}</span>
+      {children}
+    </div>
   );
 }
 
@@ -55,25 +81,7 @@ function loadImage(src) {
   });
 }
 
-// Splits a line of text into lines that fit within maxWidth
-function wrapLine(ctx, text, maxWidth) {
-  const words = text.split(' ');
-  const lines = [];
-  let line = '';
-  words.forEach((word) => {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  });
-  if (line) lines.push(line);
-  return lines;
-}
-
-// Draws the front of the card to an image and downloads it
+// Draws the information side to an image and downloads it
 async function downloadCard(profile, toast) {
   try {
     const family = getComputedStyle(document.body).fontFamily;
@@ -86,38 +94,56 @@ async function downloadCard(profile, toast) {
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, W, H);
-
-    const logo = await loadImage('/logo-white-v3.png');
-    ctx.drawImage(logo, 80, 70, 120, 120);
-
-    ctx.fillStyle = BLUE;
-    ctx.font = `500 30px ${family}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(profile.slogan || '', W - 80, 118);
-    ctx.textAlign = 'left';
-
-    ctx.font = `700 72px ${family}`;
-    ctx.fillText(profile.name || '', 80, 340);
+    // Gold top band, navy bottom
+    const band = H * 0.36;
     ctx.fillStyle = GOLD;
-    ctx.fillRect(80, 362, 120, 5);
+    ctx.fillRect(0, 0, W, band);
+    ctx.fillStyle = NAVY;
+    ctx.fillRect(0, band, W, H - band);
 
-    ctx.fillStyle = INK;
-    ctx.font = `500 36px ${family}`;
-    ctx.fillText(profile.title || '', 80, 420);
+    // Gold chevrons on the right
+    const sx = (W * 0.48) / 400;
+    const sy = (H * 0.64) / 240;
+    const ox = W * 0.52;
+    const oy = H * 0.36;
+    const chevron = (pts, alpha) => {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = GOLD;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(ox + x * sx, oy + y * sy) : ctx.lineTo(ox + x * sx, oy + y * sy)));
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    chevron([[170, 0], [215, 0], [295, 120], [215, 240], [170, 240], [250, 120]], 1);
+    chevron([[240, 0], [285, 0], [365, 120], [285, 240], [240, 240], [320, 120]], 0.8);
 
+    // Name and title on the gold band
+    ctx.fillStyle = NAVY;
+    ctx.font = `700 70px ${family}`;
+    ctx.fillText((profile.name || '').toUpperCase(), 80, band * 0.55);
+    ctx.font = `600 34px ${family}`;
+    ctx.fillText(profile.title || '', 80, band * 0.85);
+
+    // Contact lines on the navy part
+    const rows = [profile.phone, profile.email, profile.website].filter(Boolean);
+    if (profile.address) rows.push(...profile.address.split('\n').filter(Boolean));
     ctx.font = `400 30px ${family}`;
-    [profile.phone, profile.email, profile.website]
-      .filter(Boolean)
-      .forEach((text, i) => ctx.fillText(text, 80, 540 + i * 46));
+    rows.forEach((text, i) => {
+      const y = band + 90 + i * 62;
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, y - 26, 30, 30);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(text, 130, y);
+    });
 
-    const addressLines = (profile.address || '')
-      .split('\n')
-      .flatMap((line) => wrapLine(ctx, line, 380));
-    ctx.textAlign = 'right';
-    addressLines.forEach((text, i) => ctx.fillText(text, W - 80, 540 + i * 46));
-    ctx.textAlign = 'left';
+    // Slogan at the bottom
+    if (profile.slogan) {
+      ctx.fillStyle = GOLD;
+      ctx.font = `500 26px ${family}`;
+      ctx.fillText(profile.slogan, 80, H - 50);
+    }
 
     const blob = await new Promise((resolve, reject) => {
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png');
@@ -135,6 +161,7 @@ async function downloadCard(profile, toast) {
 }
 
 export default function BusinessCard({ profile, children }) {
+  const { editing } = useEdit();
   const toast = useToast();
   const [flipped, setFlipped] = useState(false);
 
@@ -145,39 +172,53 @@ export default function BusinessCard({ profile, children }) {
           {/* Front: the information. This side is editable. */}
           <div className="bcard__face bcard__front">
             <Chevrons />
-            <div className="bcard__top">
-              <img className="bcard__logo" src="/logo-white-v3.png" alt="" />
-              <EditableText as="p" className="bcard__slogan" path={['profile', 'slogan']} value={profile.slogan || ''} />
-            </div>
-            <div className="bcard__mid">
+
+            <div className="bcard__band">
               <EditableText as="h3" className="bcard__name" path={['profile', 'name']} value={profile.name} />
               <EditableText as="p" className="bcard__role" path={['profile', 'title']} value={profile.title} />
             </div>
-            <div className="bcard__bottom">
-              <div className="bcard__contacts">
-                <EditableText as="p" path={['profile', 'phone']} value={profile.phone || ''} />
-                <EditableText as="p" path={['profile', 'email']} value={profile.email || ''} />
-                <EditableText as="p" path={['profile', 'website']} value={profile.website || ''} />
-              </div>
-              <EditableText as="p" multiline className="bcard__address" path={['profile', 'address']} value={profile.address || ''} />
+
+            <div className="bcard__info">
+              <Row show={editing || profile.phone} icon={<PhoneIco />}>
+                <EditableText as="span" path={['profile', 'phone']} value={profile.phone || ''} />
+              </Row>
+              <Row show={editing || profile.email} icon={<MailIco />}>
+                <EditableText as="span" path={['profile', 'email']} value={profile.email || ''} />
+              </Row>
+              <Row show={editing || profile.website} icon={<GlobeIco />}>
+                <EditableText as="span" path={['profile', 'website']} value={profile.website || ''} />
+              </Row>
+              <Row show={editing || profile.address} icon={<PinIco />}>
+                <EditableText as="span" className="bcard__address" multiline path={['profile', 'address']} value={profile.address || ''} />
+              </Row>
             </div>
+
+            <EditableText as="p" className="bcard__slogan" path={['profile', 'slogan']} value={profile.slogan || ''} />
           </div>
 
-          {/* Back: the logo only. Not editable. */}
+          {/* Back: the logo only, in gold on navy. Not editable. */}
           <div className="bcard__face bcard__back" aria-hidden={!flipped}>
-            <Chevrons />
-            <img className="bcard__back-logo" src="/logo-black-v3.png" alt="Logo" />
+            <div className="bcard__back-mark" role="img" aria-label="Logo" />
           </div>
         </div>
       </div>
 
       <div className="bcard-actions">
         <button type="button" className="bcard-btn" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped} aria-label={flipped ? 'Show details' : 'Show logo'}>
-          <FlipIcon />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+            <path d="M3 21v-5h5" />
+          </svg>
           <span className="bcard-btn__label">{flipped ? 'Show details' : 'Show logo'}</span>
         </button>
         <button type="button" className="bcard-btn bcard-btn--solid" onClick={() => downloadCard(profile, toast)} aria-label="Download card">
-          <DownloadIcon />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
           <span className="bcard-btn__label">Download card</span>
         </button>
         {children}

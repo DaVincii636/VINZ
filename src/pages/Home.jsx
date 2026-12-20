@@ -56,15 +56,12 @@ export default function Home({ content }) {
                 <ProjectCarousel images={normalizeImages(p.images || [])} hue={212 + ((i * 23) % 60)} onOpen={() => !editing && setOpenIndex(i)} />
                 <EditableText as="p" multiline path={['projects', i, 'description']} value={p.description} />
                 <div className="project__foot">
-                  {editing ? (
-                    <EditableText as="p" className="tags-edit" path={['projects', i, 'tags']} value={p.tags} />
-                  ) : (
-                    <div className="tags">
+                  <>{editing && <EditableText as="p" className="tags-edit" path={['projects', i, 'tags']} value={p.tags} />}
+<div className="tags">
                       {splitList(p.tags).map((t) => (
                         <TechTag key={t} name={t} />
                       ))}
-                    </div>
-                  )}
+                    </div></>
                 </div>
                 {editing && (
                   <p className="link-edit">
@@ -101,15 +98,12 @@ export default function Home({ content }) {
             <span className="card__icon"><CodeIcon /></span>
             <h2>Skills</h2>
           </header>
-          {editing ? (
-            <EditableText as="p" className="tags-edit" path={['skills']} value={skills} />
-          ) : (
-            <div className="tags">
+          <>{editing && <EditableText as="p" className="tags-edit" path={['skills']} value={skills} />}
+<div className="tags">
               {splitList(skills).map((s) => (
                 <TechTag key={s} name={s} />
               ))}
-            </div>
-          )}
+            </div></>
         </Reveal>
 
         <Reveal as="section" id="about" className="card" delay={80}>
