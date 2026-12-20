@@ -3,25 +3,35 @@ import { useEdit, EditableText } from '../edit/EditContext.jsx';
 import { useToast } from '../toast/Toast.jsx';
 import './BusinessCard.css';
 
-// Colors from the inspo card
-const GOLD_LIGHT = '#F9E7A6';
-const GOLD = '#E3B955';
-const GOLD_DARK = '#B8862B';
-const NAVY = '#0E2470';
-const NAVY_BACK = '#0F2C6E';
+// Colors from the reference card
+const NAVY = '#0C1D52';
+const GOLD_BACK = '#0F2C6E';
 
-// Gold chevrons on the information side
+// Gold chevrons from the reference card. Coordinates are percentages of the card.
 function Chevrons() {
   return (
-    <svg className="bcard__chev" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="bcard__chev" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="bcGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={GOLD_LIGHT} />
-          <stop offset="1" stopColor={GOLD_DARK} />
+        <linearGradient id="bcLight" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F6E6A8" />
+          <stop offset="1" stopColor="#C9A048" />
+        </linearGradient>
+        <linearGradient id="bcDark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#E8CC7A" />
+          <stop offset="1" stopColor="#8E6B1C" />
         </linearGradient>
       </defs>
-      <polygon points="170,0 215,0 295,120 215,240 170,240 250,120" fill="url(#bcGold)" />
-      <polygon points="240,0 285,0 365,120 285,240 240,240 320,120" fill="url(#bcGold)" opacity="0.8" />
+      <polygon points="57.8,29 65.7,29 77.5,65 65.7,100 57.8,100 69.5,65" fill="url(#bcLight)" />
+      <polygon points="71.5,29 79.4,29 91.2,65 79.4,100 71.5,100 83.2,65" fill="url(#bcDark)" />
+    </svg>
+  );
+}
+
+function PinIco() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
     </svg>
   );
 }
@@ -52,16 +62,7 @@ function GlobeIco() {
   );
 }
 
-function PinIco() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
-  );
-}
-
-// One contact line with its icon box. Hidden in the card when empty (shown while editing).
+// One contact line with its icon box. Hidden when empty (shown while editing).
 function Row({ show, icon, children }) {
   if (!show) return null;
   return (
@@ -72,89 +73,78 @@ function Row({ show, icon, children }) {
   );
 }
 
-function loadImage(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
 // Draws the information side to an image and downloads it
 async function downloadCard(profile, toast) {
   try {
     const family = getComputedStyle(document.body).fontFamily;
     await document.fonts.load(`700 60px ${family}`).catch(() => {});
 
-    const W = 1200;
-    const H = 686;
+    const W = 1248;
+    const H = 832;
+    const top = H * 0.37;
+    const bottom = H * 0.93;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Gold background, navy panel with a point on the right
-    const top = H * 0.36;
-    const bottom = H * 0.91;
+    // Gold background
     const gold = ctx.createLinearGradient(0, 0, 0, H);
-    gold.addColorStop(0, '#F5DC93');
-    gold.addColorStop(0.36, '#E3C06A');
-    gold.addColorStop(1, '#B8902E');
+    gold.addColorStop(0, '#F7E3A0');
+    gold.addColorStop(0.37, '#E9C86E');
+    gold.addColorStop(1, '#C9A048');
     ctx.fillStyle = gold;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = '#0C1D52';
+    // Navy panel with a point on the right
+    const navy = ctx.createLinearGradient(0, 0, W * 0.7, 0);
+    navy.addColorStop(0, '#2F4E8E');
+    navy.addColorStop(0.6, NAVY);
+    navy.addColorStop(1, '#070F33');
+    ctx.fillStyle = navy;
     ctx.beginPath();
     ctx.moveTo(0, top);
-    ctx.lineTo(W * 0.66, top);
-    ctx.lineTo(W * 0.74, (top + bottom) / 2);
-    ctx.lineTo(W * 0.66, bottom);
+    ctx.lineTo(W * 0.6, top);
+    ctx.lineTo(W * 0.7, H * 0.65);
+    ctx.lineTo(W * 0.6, bottom);
     ctx.lineTo(0, bottom);
     ctx.closePath();
     ctx.fill();
 
-    // Gold chevrons on the right
-    const sx = (W * 0.48) / 400;
-    const sy = (H * 0.64) / 240;
-    const ox = W * 0.52;
-    const oy = H * 0.36;
-    const chevron = (pts, alpha) => {
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#E8CB7A';
+    // Chevrons, percentages of the card
+    const chevron = (pts, fill) => {
+      ctx.fillStyle = fill;
       ctx.beginPath();
-      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(ox + x * sx, oy + y * sy) : ctx.lineTo(ox + x * sx, oy + y * sy)));
+      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * W / 100, y * H / 100) : ctx.lineTo(x * W / 100, y * H / 100)));
       ctx.closePath();
       ctx.fill();
-      ctx.globalAlpha = 1;
     };
-    chevron([[170, 0], [215, 0], [295, 120], [215, 240], [170, 240], [250, 120]], 1);
-    chevron([[240, 0], [285, 0], [365, 120], [285, 240], [240, 240], [320, 120]], 0.8);
+    chevron([[57.8, 29], [65.7, 29], [77.5, 65], [65.7, 100], [57.8, 100], [69.5, 65]], '#E4C77A');
+    chevron([[71.5, 29], [79.4, 29], [91.2, 65], [79.4, 100], [71.5, 100], [83.2, 65]], '#B88E34');
 
-    // Name, title, and the short underline
-    ctx.fillStyle = '#0C1D52';
-    ctx.font = `700 64px ${family}`;
-    ctx.fillText((profile.name || '').toUpperCase(), 90, H * 0.22);
-    ctx.font = `500 34px ${family}`;
-    ctx.fillText(profile.title || '', 90, H * 0.28);
-    ctx.fillStyle = '#0C1D52';
-    ctx.fillRect(90, H * 0.31, W * 0.2, 3);
-    ctx.fillRect(90, H * 0.31, 14, 6);
+    // Name, title, underline
+    ctx.fillStyle = NAVY;
+    ctx.font = `700 36px ${family}`;
+    ctx.fillText((profile.name || '').toUpperCase(), W * 0.086, H * 0.17);
+    ctx.font = `500 24px ${family}`;
+    ctx.fillText(profile.title || '', W * 0.086, H * 0.215);
+    ctx.fillRect(W * 0.086, H * 0.27, W * 0.19, 2);
+    ctx.fillRect(W * 0.086, H * 0.27 - 2, W * 0.054, 5);
 
-    // Contact rows with icon boxes
+    // Contact rows: address, phone, email, website
     const rows = [];
     if (profile.address) rows.push(...profile.address.split('\n').filter(Boolean));
     if (profile.phone) rows.push(profile.phone);
     if (profile.email) rows.push(profile.email);
     if (profile.website) rows.push(profile.website);
-    ctx.font = `400 30px ${family}`;
-    rows.forEach((text, i) => {
-      const y = top + 110 + i * 70;
+    ctx.font = `400 26px ${family}`;
+    rows.slice(0, 5).forEach((text, i) => {
+      const y = H * (0.525 + i * 0.085);
       ctx.strokeStyle = '#F5DC93';
       ctx.lineWidth = 2;
-      ctx.strokeRect(90, y - 28, 34, 34);
+      ctx.strokeRect(W * 0.092, y - 25, 50, 50);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(text, 146, y);
+      ctx.fillText(text, W * 0.15, y + 9);
     });
 
     const blob = await new Promise((resolve, reject) => {
@@ -181,11 +171,8 @@ export default function BusinessCard({ profile, children }) {
     <div className="bcard-wrap">
       <div className="bcard-scene">
         <div className={`bcard${flipped ? ' is-flipped' : ''}`}>
-          {/* Front: the information. This side is editable. */}
+          {/* Information side: editable */}
           <div className="bcard__face bcard__front">
-            <div className="bcard__navy" aria-hidden="true" />
-            <Chevrons />
-
             <div className="bcard__band">
               <EditableText as="h3" className="bcard__name" path={['profile', 'name']} value={profile.name} />
               <EditableText as="p" className="bcard__role" path={['profile', 'title']} value={profile.title} />
@@ -194,24 +181,27 @@ export default function BusinessCard({ profile, children }) {
               </div>
             </div>
 
-            <div className="bcard__info">
-              <Row show={editing || profile.phone} icon={<PhoneIco />}>
-                <EditableText as="span" path={['profile', 'phone']} value={profile.phone || ''} />
-              </Row>
-              <Row show={editing || profile.email} icon={<MailIco />}>
-                <EditableText as="span" path={['profile', 'email']} value={profile.email || ''} />
-              </Row>
-              <Row show={editing || profile.website} icon={<GlobeIco />}>
-                <EditableText as="span" path={['profile', 'website']} value={profile.website || ''} />
-              </Row>
-              <Row show={editing || profile.address} icon={<PinIco />}>
-                <EditableText as="span" className="bcard__address" multiline path={['profile', 'address']} value={profile.address || ''} />
-              </Row>
+            <div className="bcard__panel">
+              <div className="bcard__info">
+                <Row show={editing || profile.address} icon={<PinIco />}>
+                  <EditableText as="span" className="bcard__text" multiline path={['profile', 'address']} value={profile.address || ''} />
+                </Row>
+                <Row show={editing || profile.phone} icon={<PhoneIco />}>
+                  <EditableText as="span" className="bcard__text" path={['profile', 'phone']} value={profile.phone || ''} />
+                </Row>
+                <Row show={editing || profile.email} icon={<MailIco />}>
+                  <EditableText as="span" className="bcard__text" path={['profile', 'email']} value={profile.email || ''} />
+                </Row>
+                <Row show={editing || profile.website} icon={<GlobeIco />}>
+                  <EditableText as="span" className="bcard__text" path={['profile', 'website']} value={profile.website || ''} />
+                </Row>
+              </div>
             </div>
 
+            <Chevrons />
           </div>
 
-          {/* Back: the logo only, in gold on navy. Not editable. */}
+          {/* Logo side: navy with the logo in gold. Not editable. */}
           <div className="bcard__face bcard__back" aria-hidden={!flipped}>
             <div className="bcard__back-mark" role="img" aria-label="Logo" />
           </div>
