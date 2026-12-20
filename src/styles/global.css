@@ -165,8 +165,8 @@ html[data-theme="dark"] ::-webkit-scrollbar-corner {
 /* Fallback fade for browsers without View Transitions */
 .theme-fade,
 .theme-fade * {
-  transition: background-color 0.8s ease, color 0.8s ease, border-color 0.8s ease,
-    fill 0.8s ease, stroke 0.8s ease, box-shadow 0.8s ease !important;
+  transition: background-color 0.6s ease-in-out, color 0.6s ease-in-out, border-color 0.6s ease-in-out,
+    fill 0.6s ease-in-out, stroke 0.6s ease-in-out, box-shadow 0.6s ease-in-out !important;
 }
 
 /* Soft glass: a frosted, slightly textured surface. Used on cards, the tab bar, the edit bar, and popups. */

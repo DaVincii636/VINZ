@@ -198,6 +198,8 @@ export default function BusinessCard({ profile, children }) {
               </div>
             </div>
 
+            <div className="bcard__strip" aria-hidden="true" />
+
             <Chevrons />
           </div>
 

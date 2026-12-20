@@ -8,7 +8,7 @@
 
 /* Same proportions as the reference card (1248 x 832) */
 .bcard-scene {
-  width: 95%;
+  width: 85%;
   aspect-ratio: 1.5 / 1;
   perspective: 1400px;
   container-type: inline-size;
@@ -55,7 +55,7 @@
 }
 
 .bcard__name {
-  font-size: clamp(0.7rem, 2.9cqw, 2.4rem);
+  font-size: clamp(0.7rem, 3.2cqw, 2.6rem);
   font-weight: 700;
   line-height: 1.15;
   color: #0C1D52;
@@ -90,8 +90,14 @@
 
 .bcard__panel {
   position: relative;
-  flex: 1;
+  flex: 0 0 56%;
   z-index: 1;
+}
+
+/* The gold strip along the bottom edge */
+.bcard__strip {
+  flex: 1;
+  background: linear-gradient(180deg, #C9A048 0%, #A9822F 100%);
 }
 
 /* The navy shape with the point on its right */
@@ -124,7 +130,7 @@
   align-items: center;
   gap: 2.2cqw;
   min-width: 0;
-  font-size: clamp(0.6rem, 2.1cqw, 1.25rem);
+  font-size: clamp(0.62rem, 2.5cqw, 1.4rem);
   color: #ffffff;
 }
 
@@ -242,7 +248,7 @@
 /* Phones: the card stays readable, and the buttons become icons */
 @media (max-width: 640px) {
   .bcard-scene {
-    width: 100%;
+    width: 90%;
   }
 
   .bcard__band {

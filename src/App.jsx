@@ -141,7 +141,7 @@ function Portfolio() {
       document.documentElement.classList.add('theme-fade');
       document.documentElement.setAttribute('data-theme', next);
       setTheme(next);
-      setTimeout(() => document.documentElement.classList.remove('theme-fade'), 900);
+      setTimeout(() => document.documentElement.classList.remove('theme-fade'), 650);
       return;
     }
 
@@ -159,7 +159,7 @@ function Portfolio() {
     transition.ready.then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 800, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+        { duration: 650, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', pseudoElement: '::view-transition-new(root)' }
       );
     });
   };
