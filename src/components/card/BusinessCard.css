@@ -6,7 +6,7 @@
   gap: 1rem;
 }
 
-/* Same proportions as the reference card (1248 x 832) */
+/* Proportions of the reference card. Text scales with the card (cqw units). */
 .bcard-scene {
   width: 85%;
   aspect-ratio: 1.5 / 1;
@@ -36,46 +36,92 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 14px 30px rgba(14, 27, 61, 0.35), 0 34px 70px rgba(0, 0, 0, 0.4);
 }
 
-/* Information side: gold top, navy panel, gold bottom edge */
+/* Information side: fixed background */
 .bcard__front {
-  display: flex;
-  flex-direction: column;
   background: linear-gradient(180deg, #F7E3A0 0%, #E9C86E 37%, #C9A048 100%);
   color: #ffffff;
 }
 
-.bcard__band {
-  flex: 0 0 37%;
-  padding: 4.6cqw 0 0 8.6%;
+.bcard__navy {
+  position: absolute;
+  left: 0;
+  top: 37%;
+  height: 56%;
+  width: 70%;
+  background: linear-gradient(90deg, #2F4E8E 0%, #0C1D52 60%, #070F33 100%);
+  clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+  z-index: 0;
+}
+
+.bcard__strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7%;
+  background: linear-gradient(180deg, #C9A048 0%, #A9822F 100%);
+  z-index: 0;
+}
+
+.bcard__chev {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Movable parts. Each one starts at its saved position. */
+.bcard__item {
+  position: absolute;
+  z-index: 3;
+  font-size: calc(var(--f) * var(--s, 1));
+  max-width: 84%;
+}
+
+.bcard__item--name {
+  --f: 3.2cqw;
+}
+
+.bcard__item--role {
+  --f: 1.9cqw;
+}
+
+.bcard__item--row {
+  --f: 2.5cqw;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  position: relative;
-  z-index: 1;
+  align-items: center;
+  gap: 0.8em;
+  max-width: 84%;
+}
+
+.bcard__item--rule {
+  --f: 1cqw;
+  width: calc(19cqw * var(--s, 1));
 }
 
 .bcard__name {
-  font-size: clamp(0.7rem, 3.2cqw, 2.6rem);
+  font-size: inherit;
   font-weight: 700;
   line-height: 1.15;
   color: #0C1D52;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  max-width: 88%;
 }
 
 .bcard__role {
-  font-size: clamp(0.6rem, 1.9cqw, 1.5rem);
+  font-size: inherit;
   font-weight: 500;
+  line-height: 1.2;
   color: #0C1D52;
-  margin-top: 0.3cqw;
 }
 
 .bcard__rule {
   position: relative;
-  width: 19%;
-  height: 2px;
-  margin-top: 1.2cqw;
+  width: 100%;
+  height: calc(0.2cqw * var(--s, 1));
+  min-height: 2px;
   background: #0C1D52;
 }
 
@@ -88,56 +134,10 @@
   background: #0C1D52;
 }
 
-.bcard__panel {
-  position: relative;
-  flex: 0 0 56%;
-  z-index: 1;
-}
-
-/* The gold strip along the bottom edge */
-.bcard__strip {
-  flex: 1;
-  background: linear-gradient(180deg, #C9A048 0%, #A9822F 100%);
-}
-
-/* The navy shape with the point on its right */
-.bcard__panel::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 70%;
-  background: linear-gradient(90deg, #2F4E8E 0%, #0C1D52 60%, #070F33 100%);
-  clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
-  z-index: 0;
-}
-
-.bcard__info {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  padding: 0 0 0 9%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.9cqw;
-  min-width: 0;
-}
-
-.bcard__row {
-  display: flex;
-  align-items: center;
-  gap: 2.2cqw;
-  min-width: 0;
-  font-size: clamp(0.62rem, 2.5cqw, 1.4rem);
-  color: #ffffff;
-}
-
 .bcard__ico {
   flex: none;
-  width: clamp(20px, 4cqw, 44px);
-  height: clamp(20px, 4cqw, 44px);
+  width: 1.9em;
+  height: 1.9em;
   border: 1.2px solid #F5DC93;
   border-radius: 4px;
   display: grid;
@@ -151,19 +151,59 @@
 }
 
 .bcard__text {
+  font-size: inherit;
   min-width: 0;
   overflow-wrap: anywhere;
   white-space: pre-line;
+  color: #ffffff;
 }
 
-/* The gold chevrons, on top of the card */
-.bcard__chev {
+/* Editing tools above each part (computer only) */
+.bcard__tools {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 4px;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(14, 27, 61, 0.92);
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.bcard__tool {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #F5DC93;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bcard__tool svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bcard__tool--move {
+  cursor: grab;
+  touch-action: none;
+}
+
+.bcard__tool:hover,
+.bcard__tool:focus-visible {
+  background: rgba(244, 210, 122, 0.3);
+  outline: none;
 }
 
 /* Logo side: navy with the logo in gold. No arrows. */
@@ -245,18 +285,30 @@
   outline: none;
 }
 
-/* Phones: the card stays readable, and the buttons become icons */
+/* Phones: text scales down with the card, and editing tools are hidden */
 @media (max-width: 640px) {
   .bcard-scene {
     width: 90%;
   }
 
-  .bcard__band {
-    padding-top: 6cqw;
+  .bcard__item--name {
+    --f: 2.7cqw;
   }
 
-  .bcard__rule {
-    width: 30%;
+  .bcard__item--role {
+    --f: 1.7cqw;
+  }
+
+  .bcard__item--row {
+    --f: 2.1cqw;
+  }
+
+  .bcard__item--rule {
+    --f: 0.9cqw;
+  }
+
+  .bcard__tools {
+    display: none;
   }
 
   .bcard-btn {
