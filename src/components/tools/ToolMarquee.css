@@ -36,8 +36,8 @@
   gap: 0.5rem;
   padding: 0.55rem 1rem;
   border-radius: 999px;
-  background: var(--glass-tint);
-  border: 1px solid var(--glass-border);
+  background: none;
+  border: none;
   color: var(--ink);
   font-weight: 600;
   font-size: 0.9rem;
@@ -66,4 +66,11 @@
   .tool-marquee__track {
     animation: none;
   }
+}
+
+.tool-chip__img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex: none;
 }

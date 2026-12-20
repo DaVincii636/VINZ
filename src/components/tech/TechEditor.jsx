@@ -1,13 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useToast } from '../toast/Toast.jsx';
 import { createPortal } from 'react-dom';
 import { ICON_CATALOG, findTech } from './TechTag.jsx';
 import './TechEditor.css';
 
 // Change a tech tag's name and icon
 export default function TechEditor({ name, current, onClose, onSave }) {
+  const toast = useToast();
+  const fileRef = useRef(null);
   const base = findTech(name);
   const [label, setLabel] = useState(current?.label || base?.label || name);
   const [iconId, setIconId] = useState(current ? current.iconId ?? '' : base?.iconId ?? '');
+  const [imageSrc, setImageSrc] = useState(current?.imageSrc || '');
+
+  const onLogoFile = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 500 * 1024) {
+      toast.warning('That logo is too large. Use a file under 500 KB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setImageSrc(String(reader.result));
+    reader.onerror = () => toast.error('That file could not be read.');
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -19,7 +37,7 @@ export default function TechEditor({ name, current, onClose, onSave }) {
 
   const save = () => {
     const item = ICON_CATALOG.find((i) => i.id === iconId);
-    onSave({ label: label.trim() || name, iconId, color: item?.color || '' });
+    onSave({ label: label.trim() || name, iconId, color: item?.color || '', imageSrc });
   };
 
   return createPortal(
@@ -36,7 +54,23 @@ export default function TechEditor({ name, current, onClose, onSave }) {
         </label>
 
         <div className="tech-ed__field">
-          <span>Icon</span>
+          <span>Your logo (transparent PNG or SVG)</span>
+          <div className="tech-ed__logo-row">
+            {imageSrc && <img className="tech-ed__logo-preview" src={imageSrc} alt="" />}
+            <button type="button" className="tech-ed__upload" onClick={() => fileRef.current?.click()}>
+              {imageSrc ? 'Change logo' : 'Upload logo'}
+            </button>
+            {imageSrc && (
+              <button type="button" className="tech-ed__upload" onClick={() => setImageSrc('')}>
+                Remove logo
+              </button>
+            )}
+            <input ref={fileRef} type="file" accept="image/png,image/svg+xml,image/webp" hidden onChange={onLogoFile} />
+          </div>
+        </div>
+
+        <div className="tech-ed__field">
+          <span>Icon (used when there is no logo)</span>
           <div className="tech-ed__grid">
             <button type="button" className={`tech-ed__icon tech-ed__icon--none${iconId === '' ? ' is-on' : ''}`} onClick={() => setIconId('')} aria-pressed={iconId === ''}>
               None

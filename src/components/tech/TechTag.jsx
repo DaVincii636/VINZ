@@ -87,7 +87,8 @@ export function resolveTech(name, techs = {}) {
     if (override.label) label = override.label;
   }
   const item = ICON_CATALOG.find((i) => i.id === iconId);
-  return { label, Icon: item?.Icon, color: item?.color || 'var(--accent)' };
+  const imageSrc = override?.imageSrc || '';
+  return { label, Icon: imageSrc ? null : item?.Icon, imageSrc, color: item?.color || 'var(--accent)' };
 }
 
 function PencilIcon() {
@@ -102,9 +103,10 @@ function PencilIcon() {
 // A tag with its icon. In edit mode, a pencil changes its name and icon.
 export default function TechTag({ name }) {
   const { editing, techs, openTech } = useEdit();
-  const { label, Icon, color } = resolveTech(name, techs);
+  const { label, Icon, imageSrc, color } = resolveTech(name, techs);
   return (
-    <span className={`tag${Icon ? ' tag--tech' : ''}`} title={label}>
+    <span className={`tag${Icon || imageSrc ? ' tag--tech' : ''}`} title={label}>
+      {imageSrc && <img className="tag__img" src={imageSrc} alt="" />}
       {Icon && (
         <span className="tag__icon" style={{ color }}>
           <Icon />

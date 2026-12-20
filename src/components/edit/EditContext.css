@@ -1,6 +1,6 @@
 /* Editable text outline */
 .edit-mode [contenteditable="true"] {
-  outline: 2px dashed var(--gold);
+  outline: 2px dashed var(--edit-line);
   outline-offset: 4px;
   border-radius: 6px;
   cursor: text;
@@ -82,7 +82,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--gold);
+  color: var(--edit-line);
 }
 
 /* Social link fields, shown in edit mode under the icons */
@@ -103,7 +103,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--gold);
+  color: var(--edit-line);
 }
 
 .social-edit__value {
@@ -131,7 +131,7 @@
   max-width: calc(100% - 1.5rem);
   padding: 0.5rem 0.6rem 0.5rem 1rem;
   background: var(--card);
-  border: 2px solid var(--gold);
+  border: 2px solid var(--edit-line);
   border-radius: 999px;
   box-shadow: var(--shadow);
 }
@@ -157,7 +157,7 @@
 
 .edit-bar__btn:hover:not(:disabled) {
   background: var(--gold);
-  border-color: var(--gold);
+  border-color: var(--edit-line);
   color: var(--ink);
 }
 

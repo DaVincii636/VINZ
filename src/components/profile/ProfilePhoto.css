@@ -39,7 +39,7 @@
 .pp--edit .pp__frame {
   -webkit-mask-image: none;
   mask-image: none;
-  outline: 2px dashed var(--gold);
+  outline: 2px dashed var(--edit-line);
   outline-offset: 6px;
 }
 
@@ -47,7 +47,7 @@
   min-height: 36px;
   padding: 0 0.9rem;
   border-radius: 999px;
-  border: 1px dashed var(--gold);
+  border: 1px dashed var(--edit-line);
   background: var(--gold-soft);
   color: var(--accent);
   font: inherit;

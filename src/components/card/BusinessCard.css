@@ -229,3 +229,52 @@
     transition: none;
   }
 }
+
+
+/* Information side, as in the reference card */
+.bcard__front {
+  background: linear-gradient(180deg, #F5DC93 0%, #E3C06A 36%, #B8902E 100%);
+  color: #ffffff;
+}
+
+.bcard__navy {
+  position: absolute;
+  left: 0;
+  top: 36%;
+  bottom: 9%;
+  width: 74%;
+  background: linear-gradient(90deg, #2F4E8E 0%, #0C1D52 55%, #070F33 100%);
+  clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+  z-index: 0;
+}
+
+.bcard__name {
+  color: #0C1D52;
+}
+
+.bcard__role {
+  color: #0C1D52;
+  font-weight: 500;
+}
+
+.bcard__rule {
+  position: relative;
+  width: 34%;
+  height: 3px;
+  margin-top: 0.8cqw;
+  border-bottom: 1.5px solid #0C1D52;
+}
+
+.bcard__rule i {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 16%;
+  height: 4px;
+  background: #0C1D52;
+}
+
+.bcard__ico {
+  border: 1.2px solid #F5DC93;
+  color: #F5DC93;
+}

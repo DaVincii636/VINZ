@@ -94,12 +94,25 @@ async function downloadCard(profile, toast) {
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Gold top band, navy bottom
-    const band = H * 0.36;
-    ctx.fillStyle = GOLD;
-    ctx.fillRect(0, 0, W, band);
-    ctx.fillStyle = NAVY;
-    ctx.fillRect(0, band, W, H - band);
+    // Gold background, navy panel with a point on the right
+    const top = H * 0.36;
+    const bottom = H * 0.91;
+    const gold = ctx.createLinearGradient(0, 0, 0, H);
+    gold.addColorStop(0, '#F5DC93');
+    gold.addColorStop(0.36, '#E3C06A');
+    gold.addColorStop(1, '#B8902E');
+    ctx.fillStyle = gold;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0C1D52';
+    ctx.beginPath();
+    ctx.moveTo(0, top);
+    ctx.lineTo(W * 0.66, top);
+    ctx.lineTo(W * 0.74, (top + bottom) / 2);
+    ctx.lineTo(W * 0.66, bottom);
+    ctx.lineTo(0, bottom);
+    ctx.closePath();
+    ctx.fill();
 
     // Gold chevrons on the right
     const sx = (W * 0.48) / 400;
@@ -108,7 +121,7 @@ async function downloadCard(profile, toast) {
     const oy = H * 0.36;
     const chevron = (pts, alpha) => {
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = GOLD;
+      ctx.fillStyle = '#E8CB7A';
       ctx.beginPath();
       pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(ox + x * sx, oy + y * sy) : ctx.lineTo(ox + x * sx, oy + y * sy)));
       ctx.closePath();
@@ -118,32 +131,31 @@ async function downloadCard(profile, toast) {
     chevron([[170, 0], [215, 0], [295, 120], [215, 240], [170, 240], [250, 120]], 1);
     chevron([[240, 0], [285, 0], [365, 120], [285, 240], [240, 240], [320, 120]], 0.8);
 
-    // Name and title on the gold band
-    ctx.fillStyle = NAVY;
-    ctx.font = `700 70px ${family}`;
-    ctx.fillText((profile.name || '').toUpperCase(), 80, band * 0.55);
-    ctx.font = `600 34px ${family}`;
-    ctx.fillText(profile.title || '', 80, band * 0.85);
+    // Name, title, and the short underline
+    ctx.fillStyle = '#0C1D52';
+    ctx.font = `700 64px ${family}`;
+    ctx.fillText((profile.name || '').toUpperCase(), 90, H * 0.22);
+    ctx.font = `500 34px ${family}`;
+    ctx.fillText(profile.title || '', 90, H * 0.28);
+    ctx.fillStyle = '#0C1D52';
+    ctx.fillRect(90, H * 0.31, W * 0.2, 3);
+    ctx.fillRect(90, H * 0.31, 14, 6);
 
-    // Contact lines on the navy part
-    const rows = [profile.phone, profile.email, profile.website].filter(Boolean);
+    // Contact rows with icon boxes
+    const rows = [];
     if (profile.address) rows.push(...profile.address.split('\n').filter(Boolean));
+    if (profile.phone) rows.push(profile.phone);
+    if (profile.email) rows.push(profile.email);
+    if (profile.website) rows.push(profile.website);
     ctx.font = `400 30px ${family}`;
     rows.forEach((text, i) => {
-      const y = band + 90 + i * 62;
-      ctx.strokeStyle = GOLD;
+      const y = top + 110 + i * 70;
+      ctx.strokeStyle = '#F5DC93';
       ctx.lineWidth = 2;
-      ctx.strokeRect(80, y - 26, 30, 30);
+      ctx.strokeRect(90, y - 28, 34, 34);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(text, 130, y);
+      ctx.fillText(text, 146, y);
     });
-
-    // Slogan at the bottom
-    if (profile.slogan) {
-      ctx.fillStyle = GOLD;
-      ctx.font = `500 26px ${family}`;
-      ctx.fillText(profile.slogan, 80, H - 50);
-    }
 
     const blob = await new Promise((resolve, reject) => {
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png');
@@ -171,11 +183,15 @@ export default function BusinessCard({ profile, children }) {
         <div className={`bcard${flipped ? ' is-flipped' : ''}`}>
           {/* Front: the information. This side is editable. */}
           <div className="bcard__face bcard__front">
+            <div className="bcard__navy" aria-hidden="true" />
             <Chevrons />
 
             <div className="bcard__band">
               <EditableText as="h3" className="bcard__name" path={['profile', 'name']} value={profile.name} />
               <EditableText as="p" className="bcard__role" path={['profile', 'title']} value={profile.title} />
+              <div className="bcard__rule" aria-hidden="true">
+                <i />
+              </div>
             </div>
 
             <div className="bcard__info">
@@ -193,7 +209,6 @@ export default function BusinessCard({ profile, children }) {
               </Row>
             </div>
 
-            <EditableText as="p" className="bcard__slogan" path={['profile', 'slogan']} value={profile.slogan || ''} />
           </div>
 
           {/* Back: the logo only, in gold on navy. Not editable. */}
