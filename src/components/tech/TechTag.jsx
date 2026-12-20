@@ -1,7 +1,8 @@
 import {
-  SiVisualstudiocode, SiVisualstudio, SiAnthropic, SiGooglegemini,
-  SiVite, SiReact, SiJavascript, SiHtml5, SiCss3, SiPhp, SiGithub,
+  SiAnthropic, SiGooglegemini, SiVite, SiReact, SiJavascript, SiHtml5, SiCss, SiPhp, SiGithub,
 } from 'react-icons/si';
+import { VscVscode } from 'react-icons/vsc';
+import { FaMicrosoft } from 'react-icons/fa';
 import './TechTag.css';
 
 // Placeholder marks for Neon and BrewedOps (no logo in the icon library).
@@ -29,12 +30,12 @@ export const TECH = [
   { keys: ['react'], label: 'React', Icon: SiReact, color: '#61DAFB' },
   { keys: ['javascript', 'js'], label: 'JavaScript', Icon: SiJavascript, color: '#F7DF1E' },
   { keys: ['html', 'html5'], label: 'HTML', Icon: SiHtml5, color: '#E34F26' },
-  { keys: ['css', 'css3'], label: 'CSS', Icon: SiCss3, color: '#1572B6' },
+  { keys: ['css', 'css3'], label: 'CSS', Icon: SiCss, color: '#1572B6' },
   { keys: ['neon'], label: 'Neon', Icon: NeonIcon, color: '#00E599' },
   { keys: ['php'], label: 'PHP', Icon: SiPhp, color: '#777BB4' },
   { keys: ['github'], label: 'GitHub', Icon: SiGithub, color: '#8B949E' },
-  { keys: ['vs code', 'vscode', 'visual studio code'], label: 'VS Code', Icon: SiVisualstudiocode, color: '#007ACC' },
-  { keys: ['visual studio community', 'visual studio'], label: 'Visual Studio Community', Icon: SiVisualstudio, color: '#5C2D91' },
+  { keys: ['vs code', 'vscode', 'visual studio code'], label: 'VS Code', Icon: VscVscode, color: '#007ACC' },
+  { keys: ['visual studio community', 'visual studio'], label: 'Visual Studio Community', Icon: FaMicrosoft, color: '#5C2D91' },
   { keys: ['claude'], label: 'Claude', Icon: SiAnthropic, color: '#D97757' },
   { keys: ['gemini'], label: 'Gemini', Icon: SiGooglegemini, color: '#8E75B2' },
   { keys: ['brewedops', 'brewed ops'], label: 'BrewedOps', Icon: BrewedOpsIcon, color: '#B5651D' },
