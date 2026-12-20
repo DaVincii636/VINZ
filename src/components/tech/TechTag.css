@@ -1,0 +1,17 @@
+.tag--tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tag__icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.tag__icon svg {
+  width: 16px;
+  height: 16px;
+}

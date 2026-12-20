@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Reveal from '../components/motion/Reveal.jsx';
-import PhotoMarquee from '../components/motion/PhotoMarquee.jsx';
+import ToolMarquee from '../components/tools/ToolMarquee.jsx';
+import TechTag from '../components/tech/TechTag.jsx';
 import ProjectPictures from '../components/projects/ProjectPictures.jsx';
 import ProjectModal from '../components/projects/ProjectModal.jsx';
 import ProjectCarousel from '../components/projects/ProjectCarousel.jsx';
@@ -27,15 +28,14 @@ export default function Home({ content }) {
   const [openIndex, setOpenIndex] = useState(null);
   const [addOpen, setAddOpen] = useState(false);
   const { profile, projects, services, skills, contactText } = content;
-  const allPictures = projects.flatMap((p) => normalizeImages(p.images || []));
   const openProject = !editing && openIndex !== null ? projects[openIndex] : null;
 
   return (
     <div className="home">
       <Reveal as="section" id="home" className="hero">
-        <EditableText as="p" className="eyebrow" path={['profile', 'title']} value={profile.title} />
+        <EditableText as="p" className="eyebrow" path={['profile', 'heroEyebrow']} value={profile.heroEyebrow} />
         <EditableText as="h1" className="hero__title" path={['profile', 'tagline']} value={profile.tagline} />
-        <PhotoMarquee images={allPictures} />
+        <ToolMarquee />
       </Reveal>
 
       <div className="bento">
@@ -61,7 +61,7 @@ export default function Home({ content }) {
                   ) : (
                     <div className="tags">
                       {splitList(p.tags).map((t) => (
-                        <span key={t} className="tag">{t}</span>
+                        <TechTag key={t} name={t} />
                       ))}
                     </div>
                   )}
@@ -106,7 +106,7 @@ export default function Home({ content }) {
           ) : (
             <div className="tags">
               {splitList(skills).map((s) => (
-                <span key={s} className="tag">{s}</span>
+                <TechTag key={s} name={s} />
               ))}
             </div>
           )}

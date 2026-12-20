@@ -1,7 +1,7 @@
 .pe__overlay {
   position: fixed;
   inset: 0;
-  z-index: 400;
+  z-index: 430;
   display: grid;
   place-items: center;
   padding: 1.25rem;

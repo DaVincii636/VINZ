@@ -3,10 +3,26 @@ import { EditableText } from '../edit/EditContext.jsx';
 import { useToast } from '../toast/Toast.jsx';
 import './BusinessCard.css';
 
+// Gold chevrons from the inspo card
+function Chevrons() {
+  return (
+    <svg className="bcard__chev" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="bcGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F6DD8A" />
+          <stop offset="1" stopColor="#B8862B" />
+        </linearGradient>
+      </defs>
+      <polygon points="170,0 215,0 295,120 215,240 170,240 250,120" fill="url(#bcGold)" />
+      <polygon points="240,0 285,0 365,120 285,240 240,240 320,120" fill="url(#bcGold)" opacity="0.8" />
+    </svg>
+  );
+}
+
 // Fixed card colors, so the card looks the same in light and dark mode
-const PAPER = '#F7F6F2';
-const BLUE = '#2448B8';
-const INK = '#0E1B3D';
+const PAPER = '#0F2C6E';
+const BLUE = '#F4D27A';
+const INK = '#FFFFFF';
 const GOLD = '#D4A62A';
 
 function FlipIcon() {
@@ -73,7 +89,7 @@ async function downloadCard(profile, toast) {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, W, H);
 
-    const logo = await loadImage('/logo-black-v3.png');
+    const logo = await loadImage('/logo-white-v3.png');
     ctx.drawImage(logo, 80, 70, 120, 120);
 
     ctx.fillStyle = BLUE;
@@ -128,8 +144,9 @@ export default function BusinessCard({ profile, children }) {
         <div className={`bcard${flipped ? ' is-flipped' : ''}`}>
           {/* Front: the information. This side is editable. */}
           <div className="bcard__face bcard__front">
+            <Chevrons />
             <div className="bcard__top">
-              <img className="bcard__logo" src="/logo-black-v3.png" alt="" />
+              <img className="bcard__logo" src="/logo-white-v3.png" alt="" />
               <EditableText as="p" className="bcard__slogan" path={['profile', 'slogan']} value={profile.slogan || ''} />
             </div>
             <div className="bcard__mid">
@@ -148,7 +165,8 @@ export default function BusinessCard({ profile, children }) {
 
           {/* Back: the logo only. Not editable. */}
           <div className="bcard__face bcard__back" aria-hidden={!flipped}>
-            <img className="bcard__back-logo" src="/logo-white-v3.png" alt="Logo" />
+            <Chevrons />
+            <img className="bcard__back-logo" src="/logo-black-v3.png" alt="Logo" />
           </div>
         </div>
       </div>

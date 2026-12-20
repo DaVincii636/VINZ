@@ -113,3 +113,47 @@
   color: var(--ink);
   outline: none;
 }
+
+.add-project__panel {
+  width: min(540px, 100%);
+}
+
+.add-project__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.add-project__chip {
+  min-height: 36px;
+  padding: 0 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.add-project__chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.add-project__chip-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.add-project__chip-icon svg {
+  width: 16px;
+  height: 16px;
+}

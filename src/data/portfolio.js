@@ -5,6 +5,7 @@ export const defaultContent = {
     shortName: "Vincent Canillas",
     initials: "VC",
     title: "Web Developer",
+    heroEyebrow: "Web Developer",
     tagline: "Build it once. Cherish it forever.",
     about:
       "I build clean, reliable websites and web apps that make ideas easy to use. I focus on clear design, careful code, and experiences that still feel good long after launch. I am looking for projects where I can keep growing and deliver real value.",

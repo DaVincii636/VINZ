@@ -252,3 +252,34 @@ html[data-theme="dark"] .edit-bar__label,
 html[data-theme="dark"] .edit-bar__btn--ghost {
   color: #d9e2ff;
 }
+
+
+/* Readability in dark mode: clearer fields, outlines, and placeholders */
+html[data-theme="dark"] {
+  --gold-soft: rgba(255, 217, 102, 0.2);
+  --accent-soft: rgba(124, 151, 220, 0.24);
+  --line: rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme="dark"] .edit-mode [contenteditable="true"] {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .add-project__field input,
+html[data-theme="dark"] .add-project__field textarea,
+html[data-theme="dark"] .add-project__chip {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f6fb;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.add-project__field input::placeholder,
+.add-project__field textarea::placeholder {
+  color: #8f9bb8;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .add-project__field input::placeholder,
+html[data-theme="dark"] .add-project__field textarea::placeholder {
+  color: #aab4cc;
+}

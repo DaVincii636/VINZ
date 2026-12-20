@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { normalizeImages, pictureStyle } from '../../lib/images.js';
 import './ProjectModal.css';
+import TechTag from '../tech/TechTag.jsx';
 
 // Big picture on top, a thumbnail strip underneath. Click a thumbnail to switch.
 export default function ProjectModal({ project, onClose }) {
@@ -52,7 +53,7 @@ export default function ProjectModal({ project, onClose }) {
         <p className="proj-modal__desc">{project.description}</p>
         <div className="proj-modal__tags">
           {tags.map((t) => (
-            <span key={t} className="tag">{t}</span>
+            <TechTag key={t} name={t} />
           ))}
         </div>
         {project.link && (
